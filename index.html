@@ -281,6 +281,7 @@ async function loadMembers(){const{data,error}=await sb.from('fees_members').sel
 async function refresh(which){try{await Promise.all([which.s&&loadStudents(),which.m&&loadMonth(),which.t&&loadMembers()].filter(Boolean));render()}catch(e){console.error(e);$('live').textContent='Could not load data'}}
 let pend={},pt=0;function soon(k){pend[k]=1;clearTimeout(pt);pt=setTimeout(()=>{const w=pend;pend={};refresh(w)},250)}
 async function startLive(){
+  await sb.removeAllChannels();
   const timer=setTimeout(()=>{if(!loadedS)$('live').textContent='Still loading… check your internet'},10000);
   await refresh({s:1,m:1,t:1});clearTimeout(timer);
   sb.channel('fees-live')
@@ -289,9 +290,15 @@ async function startLive(){
     .on('postgres_changes',{event:'*',schema:'public',table:'fees_ledger'},()=>soon('m'))
     .on('postgres_changes',{event:'*',schema:'public',table:'fees_members'},()=>soon('t'))
     .subscribe(s=>{$('live').textContent=s==='SUBSCRIBED'?'Live · updates instantly':s==='CHANNEL_ERROR'||s==='TIMED_OUT'?'Live updates paused, reload to retry':'Connecting…'});
-  addEventListener('focus',()=>soon('s')||soon('m'));
+  if(!startLive.f){startLive.f=1;addEventListener('focus',()=>{soon('s');soon('m')})}
 }
-async function write(q,ok,which){const{error}=await q;if(error){console.error(error);toast(/row-level|permission/i.test(error.message)?'Not saved: only admins can make changes':'Not saved: '+error.message);return false}
+function signedOut(){started=false;gate('signin','You were signed out, so that change was not saved. Please sign in again and repeat it.')}
+async function write(q,ok,which){
+  const{data:{session}}=await sb.auth.getSession();if(!session){signedOut();return false}
+  const{error,status}=await q;
+  if(error){console.error(status,error);
+    if(status===401){const{data}=await sb.auth.refreshSession();if(data?.session)toast('Your sign-in was refreshed. Nothing was saved yet, please press Save again.');else signedOut();return false}
+    toast(status===403||/row-level security/i.test(error.message)?'Not saved: your account is view only':'Not saved: '+error.message);return false}
   if(ok)toast(ok);await refresh(which||{s:1,m:1});return true}
 
 /* ---------- render ---------- */
@@ -417,11 +424,11 @@ $('mTable').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)return
 /* ---------- start ---------- */
 if(!window.supabase){gate('signin','Could not load the sign-in library. Check your internet connection and reload.')}
 else{
-  sb=window.supabase.createClient(SB_URL,SB_KEY);gate('signin');
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});gate('signin');
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY'){me=session?.user?.email||'';gate('reset');return}
     if(ev==='SIGNED_IN'&&authMode!=='reset')setTimeout(enter,0);
-    if(ev==='SIGNED_OUT'){started=false}
+    if(ev==='SIGNED_OUT'&&started&&authMode!=='reset')signedOut()
   });
   enter();
 }
