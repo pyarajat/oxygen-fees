@@ -48,11 +48,11 @@ h2{font-size:26px;margin:0 0 4px;line-height:1.1}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
 textarea{width:100%;min-height:110px}
-button.b{font:600 15px Barlow;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+button.b{font:600 15px Barlow,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
 button.p{background:var(--green);color:#fff;border-color:var(--green)}button.d{color:var(--red)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--online);outline-offset:2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:var(--panel);color:var(--mute);font:600 15px Barlow;min-height:42px;padding:0 14px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--panel)}
+.seg button{border:0;background:var(--panel);color:var(--mute);font:600 15px Barlow,system-ui,sans-serif;min-height:42px;padding:0 14px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--panel)}
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{font-size:13px;color:var(--mute);font-weight:600;background:light-dark(#f7f8f5,#1c241f)}
@@ -79,10 +79,26 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .gate .msg{font-size:15px;padding:10px 12px;border-radius:10px;background:light-dark(#fbe3e3,#3a1f22);color:var(--red)}
 .gate .msg.ok{background:light-dark(#dff3e8,#183a2a);color:var(--green2)}
 .linkb{background:none;border:0;color:var(--online);font:inherit;font-size:15px;cursor:pointer;padding:8px 0;min-height:44px;text-align:left}
-.out{background:rgba(255,255,255,.12);border:0;color:#fff;font:600 14px Barlow;border-radius:99px;padding:4px 12px;cursor:pointer;min-height:32px}
+.out{background:rgba(255,255,255,.12);border:0;color:#fff;font:600 14px Barlow,system-ui,sans-serif;border-radius:99px;padding:4px 12px;cursor:pointer;min-height:32px}
 [hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<style>
+header.band{padding-bottom:88px}
+.hdr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.addst{background:#fff;color:var(--green);border:0;border-radius:12px;font:700 16px Barlow,system-ui,sans-serif;min-height:44px;padding:0 16px;cursor:pointer}
+.nm{background:none;border:0;padding:0;font:700 16px Barlow,system-ui,sans-serif;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer;text-align:left;min-height:32px}
+.nm:hover{text-decoration-color:currentColor}
+.stu{display:grid;gap:2px}.stu .linkb{padding:2px 0;min-height:32px}
+.hint{margin-top:12px;font-size:15px;padding:10px 12px;border-radius:10px;background:light-dark(#f1f4ef,#1c241f)}
+.dlg{max-height:calc(100vh - 32px);overflow:auto}
+.dlg.wide{width:min(820px,100%)}
+.rhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.h3{font:700 20px "Barlow Condensed",Barlow,sans-serif;margin:8px 0 0}
+table.mini{font-size:15px}table.mini:not(.stack) td,.dlg table.stack td{padding:8px 10px}
+@media(max-width:600px){.dlg table.stack td{padding:3px 10px;padding-inline-start:8.5em}}
+#dSub .st{margin-left:4px}
+</style>
 </head>
 <body>
 <div class="gate" id="gate">
@@ -104,7 +120,8 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 <div id="app" hidden>
 <header class="band"><div class="wrap top">
   <div><h1>Oxygen Cricket Academy · Fees</h1><p class="sub"><span class="chip"><span class="dot"></span><span id="live">Connecting…</span></span> <span class="chip" id="role"></span> <button class="out" id="signOut">Sign out</button></p></div>
-  <div class="month"><button id="prev" aria-label="Previous month">‹</button><b id="mlabel"></b><button id="next" aria-label="Next month">›</button></div>
+  <div class="hdr"><button class="addst admin" id="addStTop" hidden>+ Add student</button>
+  <div class="month"><button id="prev" aria-label="Previous month">‹</button><b id="mlabel"></b><button id="next" aria-label="Next month">›</button></div></div>
 </div></header>
 
 <main class="band" style="padding-top:0"><div class="wrap">
@@ -134,6 +151,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
       <button class="b" id="copyPend">Copy pending list</button>
       <button class="b" id="csv">Download CSV</button>
     </div>
+    <p class="m" style="margin:-4px 0 10px">Tap a student's name to see their full payment record.</p>
     <div id="feeTable"></div>
   </section>
 
@@ -142,35 +160,31 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
     <form class="card admin" id="ledForm" style="margin-bottom:14px" hidden>
       <h2>Add an entry</h2>
       <div class="grid2">
-        <label>Type<select id="lType"><option value="out">Money out (expense)</option><option value="in">Money in (other)</option></select></label>
+        <label>Type<select id="lType"><option value="in">Money in</option><option value="out">Money out (expense)</option></select></label>
         <label>Category<select id="lCat"></select></label>
+        <div class="stu" id="lStuL"><label>Student<select id="lStu"></select></label><button type="button" class="linkb" id="lNewSt">+ New student</button></div>
+        <label id="lMonL">Fee for month<input id="lMon" type="month"></label>
         <label>Amount (₹)<input id="lAmt" type="number" min="1" inputmode="numeric" required></label>
         <label>Mode<select id="lMode"><option>Cash</option><option>Online</option></select></label>
-        <label>Date<input id="lDate" type="date" required></label>
-        <label>Note<input id="lNote" placeholder="e.g. March ground rent"></label>
+        <label>Date received<input id="lDate" type="date" required></label>
+        <label>Note<input id="lNote" placeholder="Receipt no. or UPI ref"></label>
         <button class="b p">Add entry</button>
       </div>
+      <div class="hint" id="lHint" hidden></div>
     </form>
     <div id="cbTable"></div>
   </section>
 
   <section id="v-students" hidden>
-    <form class="card admin" id="stForm" style="margin-bottom:14px" hidden>
-      <h2 id="stTitle">Add a student</h2>
-      <div class="grid2">
-        <label>Name<input id="sName" required></label>
-        <label>Batch<input id="sBatch" list="batches" placeholder="e.g. Morning U-14"></label>
-        <label>Phone<input id="sPhone" inputmode="tel"></label>
-        <label>Monthly fee (₹)<input id="sFee" type="number" min="0" inputmode="numeric" required></label>
-        <label>Fees start from<input id="sStart" type="month" required></label>
-        <div class="row" style="justify-content:flex-start"><button class="b p" id="sSave">Add student</button><button class="b" type="button" id="sCancel" hidden>Cancel</button></div>
-      </div>
-      <details style="margin-top:14px"><summary>Add many at once</summary>
-        <p class="m">One student per line: Name, Batch, Monthly fee, Phone. Fees start from the month shown at the top.</p>
-        <textarea id="bulk" placeholder="Aarav Sharma, Morning U-14, 2500, 98xxxxxx01"></textarea>
-        <button class="b" type="button" id="bulkAdd" style="margin-top:8px">Add all</button>
-      </details>
-    </form>
+    <div class="tools">
+      <button class="b p admin" id="addStTab" hidden>+ Add student</button>
+      <input id="sq" type="search" placeholder="Search student" aria-label="Search student">
+    </div>
+    <details class="card admin" id="bulkCard" style="margin-bottom:14px" hidden><summary><b>Add many students at once</b></summary>
+      <p class="m">One student per line: Name, Batch, Monthly fee, Phone. Fees start from the month shown at the top.</p>
+      <textarea id="bulk" placeholder="Aarav Sharma, Morning U-14, 2500, 98xxxxxx01"></textarea>
+      <button class="b" type="button" id="bulkAdd" style="margin-top:8px">Add all</button>
+    </details>
     <datalist id="batches"></datalist>
     <div id="stTable"></div>
   </section>
@@ -190,14 +204,36 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 </div></main>
 </div>
 
-<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dTitle"><form class="dlg" id="payForm">
-  <h2 id="dTitle">Record payment</h2><div class="m" id="dSub"></div>
-  <label>Amount received (₹)<input id="pAmt" type="number" min="1" inputmode="numeric" required></label>
-  <div><div class="m" style="margin-bottom:4px">Mode</div><div class="seg" id="pMode"><button type="button" data-v="Cash" class="on">Cash</button><button type="button" data-v="Online">Online</button></div></div>
-  <label>Date received<input id="pDate" type="date" required></label>
-  <label>Note / reference<input id="pNote" placeholder="UPI ref, receipt no."></label>
-  <div class="row"><button class="b d" type="button" id="pDel" hidden>Mark not paid</button><button class="b" type="button" id="pCancel">Cancel</button><button class="b p">Save</button></div>
+<div class="ov" id="stOv" role="dialog" aria-modal="true" aria-labelledby="stTitle"><form class="dlg" id="stForm">
+  <h2 id="stTitle">Add a student</h2>
+  <label>Name<input id="sName" required autocomplete="off"></label>
+  <label>Batch<input id="sBatch" list="batches" placeholder="e.g. Morning U-14" autocomplete="off"></label>
+  <label>Phone<input id="sPhone" inputmode="tel" autocomplete="off"></label>
+  <label>Monthly fee (₹)<input id="sFee" type="number" min="0" inputmode="numeric" required></label>
+  <label>Fees start from<input id="sStart" type="month" required></label>
+  <div class="row"><button class="b" type="button" data-close>Cancel</button><button class="b p" id="sSave">Add student</button></div>
 </form></div>
+
+<div class="ov" id="payOv" role="dialog" aria-modal="true" aria-labelledby="dTitle"><form class="dlg" id="payForm">
+  <h2 id="dTitle">Fee payments</h2><div class="m" id="dSub"></div>
+  <div id="pList"></div>
+  <div id="pAdd">
+    <h3 class="h3" id="pAddT">Record a payment</h3>
+    <label>Amount received (₹)<input id="pAmt" type="number" min="1" inputmode="numeric" required></label>
+    <div style="margin-top:10px"><div class="m" style="margin-bottom:4px">Mode</div><div class="seg" id="pMode"><button type="button" data-v="Cash" class="on">Cash</button><button type="button" data-v="Online">Online</button></div></div>
+    <label style="margin-top:10px">Date received<input id="pDate" type="date" required></label>
+    <label style="margin-top:10px">Note / reference<input id="pNote" placeholder="UPI ref, receipt no."></label>
+  </div>
+  <div class="row"><button class="b" type="button" data-close>Close</button><button class="b p admin" id="pSave" hidden>Save payment</button></div>
+</form></div>
+
+<div class="ov" id="recOv" role="dialog" aria-modal="true" aria-labelledby="rName"><div class="dlg wide" id="rec">
+  <div class="rhead"><div><h2 id="rName"></h2><div class="m" id="rMeta"></div></div><button class="b" type="button" data-close>Close</button></div>
+  <div class="sum" id="rSum"></div>
+  <div class="row" style="justify-content:flex-start"><button class="b admin" id="rEdit" hidden>Edit details</button><button class="b p admin" id="rPay" hidden>Record payment</button></div>
+  <h3 class="h3">Monthly fees</h3><div id="rMonths"></div>
+  <h3 class="h3">Other payments</h3><div id="rOther"></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <script>
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
@@ -211,25 +247,38 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const ymNow=today().slice(0,7);
 const addM=(ym,k)=>{let[y,m]=ym.split('-').map(Number);m+=k;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+pad(m)};
-const mName=(ym,short)=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleString('en-IN',{month:short?'short':'long',year:short?undefined:'numeric'})};
+const mName=(ym,short)=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleString('en-IN',{month:short?'short':'long',year:'numeric'})};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const CATS={out:['Coach salary','Ground rent','Equipment & balls','Electricity & water','Tournament fees','Maintenance','Staff','Misc expense'],in:['Admission fee','Kit sale','Tournament entry','Sponsorship','Other income']};
+const MONTHLY='Monthly fee';
+const CATS={in:['Admission fee',MONTHLY,'Kit sale','Tournament entry','Sponsorship','Other income'],out:['Coach salary','Ground rent','Equipment & balls','Electricity & water','Tournament fees','Maintenance','Staff','Misc expense']};
+const NEEDS_STUDENT=['Admission fee',MONTHLY];
 const pageUrl=location.origin+location.pathname;
 
 let sb=null,me='',role=null,admin=false,month=ymNow,view='fees',fstat='all';
 let students=[],pays=[],ledger=[],members=[],loadedS=false,started=false;
-let editing=null,payStudent=null,payMode='Cash',authMode='signin';
+let editing=null,stAfter=null,payCtx=null,recId=null,payMode='Cash',authMode='signin',zTop=10;
 
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+const stu=id=>students.find(s=>s.id===id);
 const eligible=(s,m)=>s.start<=m&&(!s.end||m<=s.end);
-const payOf=(sid,m)=>pays.find(p=>p.studentId===sid&&p.month===m);
-function statusOf(s,m){const p=payOf(s.id,m),fee=+(p?.fee||s.fee)||0,amt=+(p?.amount)||0;return{p,fee,amt,st:!p?'pend':amt<fee?'part':'paid',due:Math.max(fee-amt,0)}}
+// A month's fee can be paid in parts: sum every payment for that student and month.
+function sumUp(s,ps){ps=[...ps].sort((a,b)=>(a.date||'').localeCompare(b.date||''));const fee=+(ps[0]?.fee||s.fee)||0,amt=ps.reduce((a,p)=>a+p.amount,0);
+  return{ps,last:ps[ps.length-1],fee,amt,modes:[...new Set(ps.map(p=>p.mode))].join(' + '),st:!ps.length?'pend':amt<fee?'part':'paid',due:Math.max(fee-amt,0)}}
+const statusOf=(s,m)=>sumUp(s,pays.filter(p=>p.studentId===s.id&&p.month===m));
+const LAB={paid:'Paid',pend:'Pending',part:'Part paid'};
+const badge=r=>`<span class="st ${r.st}">${LAB[r.st]}${r.st==='part'?' · '+rs(r.due)+' due':''}</span>`;
 function monthTotals(m){
   const fp=pays.filter(p=>p.month===m),cash=fp.filter(p=>p.mode==='Cash').reduce((a,p)=>a+p.amount,0),onl=fp.filter(p=>p.mode!=='Cash').reduce((a,p)=>a+p.amount,0);
   const rows=students.filter(s=>eligible(s,m)).map(s=>statusOf(s,m));
   const expct=rows.reduce((a,r)=>a+r.fee,0),pend=rows.filter(r=>r.st!=='paid'),pendAmt=pend.reduce((a,r)=>a+r.due,0);
   const lm=ledger.filter(l=>l.month===m),oin=lm.filter(l=>l.type==='in').reduce((a,l)=>a+l.amount,0),out=lm.filter(l=>l.type==='out').reduce((a,l)=>a+l.amount,0);
   return{cash,onl,col:cash+onl,expct,pendN:pend.length,pendAmt,oin,out}}
+
+/* ---------- pop-ups ---------- */
+function openOv(id){const o=$(id);o.style.zIndex=++zTop;o.classList.add('on');const f=o.querySelector('input:not([type=hidden]),select');setTimeout(()=>f&&id!=='recOv'&&f.focus(),50)}
+function closeOv(id){$(id).classList.remove('on');if(id==='recOv')recId=null;if(id==='payOv')payCtx=null}
+for(const id of['stOv','payOv','recOv']){$(id).addEventListener('click',e=>{if(e.target===$(id)||e.target.closest('[data-close]'))closeOv(id)})}
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=[...document.querySelectorAll('.ov.on')].sort((a,b)=>b.style.zIndex-a.style.zIndex)[0];if(open)closeOv(open.id)});
 
 /* ---------- sign-in ---------- */
 function gate(mode,msg,ok){
@@ -266,19 +315,20 @@ async function enter(){
   admin=role==='admin';$('gate').hidden=true;$('app').hidden=false;
   $('role').textContent=(admin?'Admin':'View only')+' · '+me;
   for(const f of document.querySelectorAll('.admin'))f.hidden=!admin;
-  if(!started){started=true;resetSt();route();startLive()}
+  if(!started){started=true;route();startLive()}
 }
 
 /* ---------- data ---------- */
 const mapS=r=>({id:r.id,name:r.name,batch:r.batch,phone:r.phone,fee:+r.fee,start:r.start_month,end:r.end_month,sample:r.sample});
 const mapP=r=>({id:r.id,studentId:r.student_id,month:r.month,amount:+r.amount,fee:+r.fee,mode:r.mode,date:r.paid_on,note:r.note});
-const mapL=r=>({id:r.id,type:r.type,cat:r.cat,amount:+r.amount,mode:r.mode,date:r.entry_date,month:r.month,note:r.note});
+const mapL=r=>({id:r.id,type:r.type,cat:r.cat,studentId:r.student_id,amount:+r.amount,mode:r.mode,date:r.entry_date,month:r.month,note:r.note});
 async function loadStudents(){const{data,error}=await sb.from('fees_students').select('*').order('name');if(error)throw error;students=data.map(mapS);loadedS=true}
 async function loadMonth(){const from=addM(month,-5),to=month;
   const[a,b]=await Promise.all([sb.from('fees_payments').select('*').gte('month',from).lte('month',to),sb.from('fees_ledger').select('*').gte('month',from).lte('month',to)]);
   if(a.error)throw a.error;if(b.error)throw b.error;pays=a.data.map(mapP);ledger=b.data.map(mapL)}
 async function loadMembers(){const{data,error}=await sb.from('fees_members').select('*').order('email');if(error)throw error;members=data}
-async function refresh(which){try{await Promise.all([which.s&&loadStudents(),which.m&&loadMonth(),which.t&&loadMembers()].filter(Boolean));render()}catch(e){console.error(e);$('live').textContent='Could not load data'}}
+async function refresh(which){try{await Promise.all([which.s&&loadStudents(),which.m&&loadMonth(),which.t&&loadMembers()].filter(Boolean));render();
+  if(payCtx)loadPay();if(recId)loadRec()}catch(e){console.error(e);$('live').textContent='Could not load data'}}
 let pend={},pt=0;function soon(k){pend[k]=1;clearTimeout(pt);pt=setTimeout(()=>{const w=pend;pend={};refresh(w)},250)}
 async function startLive(){
   await sb.removeAllChannels();
@@ -292,7 +342,7 @@ async function startLive(){
     .subscribe(s=>{$('live').textContent=s==='SUBSCRIBED'?'Live · updates instantly':s==='CHANNEL_ERROR'||s==='TIMED_OUT'?'Live updates paused, reload to retry':'Connecting…'});
   if(!startLive.f){startLive.f=1;addEventListener('focus',()=>{soon('s');soon('m')})}
 }
-function signedOut(){started=false;gate('signin','You were signed out, so that change was not saved. Please sign in again and repeat it.')}
+function signedOut(){started=false;for(const o of document.querySelectorAll('.ov.on'))closeOv(o.id);gate('signin','You were signed out, so that change was not saved. Please sign in again and repeat it.')}
 async function write(q,ok,which){
   const{data:{session}}=await sb.auth.getSession();if(!session){signedOut();return false}
   const{error,status}=await q;
@@ -301,7 +351,7 @@ async function write(q,ok,which){
     toast(status===403||/row-level security/i.test(error.message)?'Not saved: your account is view only':'Not saved: '+error.message);return false}
   if(ok)toast(ok);await refresh(which||{s:1,m:1});return true}
 
-/* ---------- render ---------- */
+/* ---------- main views ---------- */
 function renderBoard(){
   const t=monthTotals(month);$('mlabel').textContent=mName(month);
   $('col').textContent=rs(t.col);$('exp').textContent='of '+rs(t.expct)+' expected';
@@ -319,9 +369,10 @@ function drawChart(){
   d.forEach((x,k)=>{const cx=L+cw*k+cw/2;
     g+=`<rect x="${cx-bw-1}" y="${y(x.i)}" width="${bw}" height="${H-B-y(x.i)}" rx="3" fill="var(--green2)"><title>${esc(mName(x.m))}: in ${esc(rs(x.i))}</title></rect>`;
     g+=`<rect x="${cx+1}" y="${y(x.o)}" width="${bw}" height="${H-B-y(x.o)}" rx="3" fill="var(--red)"><title>${esc(mName(x.m))}: out ${esc(rs(x.o))}</title></rect>`;
-    g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" ${x.m===month?'font-weight="700"':'opacity=".65"'}>${esc(mName(x.m,1))}</text>`});
+    g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" ${x.m===month?'font-weight="700"':'opacity=".65"'}>${esc(new Date(+x.m.slice(0,4),+x.m.slice(5)-1,1).toLocaleString('en-IN',{month:'short'}))}</text>`});
   svg.innerHTML=g}
 const ro=new ResizeObserver(drawChart);ro.observe(svg);
+const nameBtn=s=>`<button class="nm" data-rec="${esc(s.id)}">${esc(s.name)}</button>`;
 
 function feeRows(){
   const q=$('q').value.trim().toLowerCase(),b=$('fbatch').value;
@@ -333,28 +384,32 @@ function renderFees(){
   $('fbatch').innerHTML='<option value="">All batches</option>'+bs.map(b=>`<option${b===cur?' selected':''}>${esc(b)}</option>`).join('');
   $('batches').innerHTML=bs.map(b=>`<option value="${esc(b)}">`).join('');
   if(!loadedS){$('feeTable').innerHTML='<div class="empty card">Loading students…</div>';return}
-  if(!students.length){$('feeTable').innerHTML=`<div class="empty card">No students yet. ${admin?'Add them on the <a href="#students">Students</a> tab, one by one or many at once.':'The admin has not added any students.'}</div>`;return}
-  const rows=feeRows(),lab={paid:'Paid',pend:'Pending',part:'Part paid'};
-  $('feeTable').innerHTML=`<table class="stack"><thead><tr><th>Student</th><th>Batch</th><th class="r">Fee</th><th class="r">Received</th><th>Mode</th><th>Date</th><th>Status</th>${admin?'<th></th>':''}</tr></thead><tbody>${rows.map(r=>`<tr>
-    <td><b>${esc(r.s.name)}</b>${r.s.phone?`<div class="m">${esc(r.s.phone)}</div>`:''}</td><td>${esc(r.s.batch)}</td><td class="r">${rs(r.fee)}</td><td class="r">${r.p?rs(r.amt):'—'}</td>
-    <td>${r.p?esc(r.p.mode):''}</td><td>${r.p?esc(r.p.date):''}</td><td><span class="st ${r.st}">${lab[r.st]}${r.st==='part'?' · '+rs(r.due)+' due':''}</span>${r.p?.note?`<div class="m">${esc(r.p.note)}</div>`:''}</td>
-    ${admin?`<td class="r"><button class="b ${r.p?'':'p'}" data-pay="${esc(r.s.id)}">${r.p?'Edit':'Record payment'}</button></td>`:''}</tr>`).join('')||`<tr><td colspan="8" class="empty">No students match.</td></tr>`}</tbody></table>`}
+  if(!students.length){$('feeTable').innerHTML=`<div class="empty card">No students yet. ${admin?'Use <b>+ Add student</b> at the top.':'The admin has not added any students.'}</div>`;return}
+  const rows=feeRows();
+  $('feeTable').innerHTML=`<table class="stack"><thead><tr><th>Student</th><th>Batch</th><th class="r">Fee</th><th class="r">Received</th><th>Mode</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr>
+    <td>${nameBtn(r.s)}${r.s.phone?`<div class="m">${esc(r.s.phone)}</div>`:''}</td><td>${esc(r.s.batch)}</td><td class="r">${rs(r.fee)}</td><td class="r">${r.ps.length?rs(r.amt):'—'}</td>
+    <td>${esc(r.modes)}</td><td style="white-space:nowrap">${r.last?esc(r.last.date):''}${r.ps.length>1?`<div class="m">${r.ps.length} payments</div>`:''}</td><td>${badge(r)}${r.last?.note?`<div class="m">${esc(r.last.note)}</div>`:''}</td>
+    <td class="r">${admin&&r.st!=='paid'?`<button class="b p" data-pay="${esc(r.s.id)}">Record payment</button>`:r.ps.length?`<button class="b" data-pay="${esc(r.s.id)}">Payments</button>`:''}</td></tr>`).join('')||`<tr><td colspan="8" class="empty">No students match.</td></tr>`}</tbody></table>`}
 
 function cbEntries(){
-  const sn=Object.fromEntries(students.map(s=>[s.id,s.name]));
-  return[...pays.filter(p=>p.month===month).map(p=>({id:p.id,fee:1,date:p.date,desc:'Fee · '+(sn[p.studentId]||'Former student'),cat:'Monthly fee',mode:p.mode,in:p.amount,out:0})),
-    ...ledger.filter(l=>l.month===month).map(l=>({id:l.id,date:l.date,desc:l.note||l.cat,cat:l.cat,mode:l.mode,in:l.type==='in'?l.amount:0,out:l.type==='out'?l.amount:0}))]
+  const sn=id=>stu(id)?.name||'Former student';
+  return[...pays.filter(p=>p.month===month).map(p=>({id:p.id,fee:1,sid:p.studentId,date:p.date,desc:sn(p.studentId),sub:p.note,cat:MONTHLY,mode:p.mode,in:p.amount,out:0})),
+    ...ledger.filter(l=>l.month===month).map(l=>({id:l.id,sid:l.studentId,date:l.date,desc:l.studentId?sn(l.studentId):(l.note||l.cat),sub:l.studentId?l.note:'',cat:l.cat,mode:l.mode,in:l.type==='in'?l.amount:0,out:l.type==='out'?l.amount:0}))]
     .sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
 function renderCash(){
   const e=cbEntries(),s=(k,m)=>e.filter(x=>!m||x.mode===m).reduce((a,x)=>a+x[k],0);
   const ci=s('in','Cash'),co=s('out','Cash'),oi=s('in','Online'),oo=s('out','Online');
   $('cbSum').innerHTML=[['Total in',rs(ci+oi),'grn'],['Total out',rs(co+oo),'red'],['Cash in hand (month)',rs(ci-co),''],['Online / bank (month)',rs(oi-oo),'']].map(([a,b,c])=>`<div class="card"><div class="m">${a}</div><div class="num ${c}">${b}</div></div>`).join('');
-  $('cbTable').innerHTML=e.length?`<table class="stack"><thead><tr><th>Date</th><th>Details</th><th>Category</th><th>Mode</th><th class="r">In</th><th class="r">Out</th>${admin?'<th></th>':''}</tr></thead><tbody>${e.map(x=>`<tr><td style="white-space:nowrap">${esc(x.date)}</td><td>${esc(x.desc)}</td><td>${esc(x.cat)}</td><td>${esc(x.mode)}</td><td class="r grn">${x.in?rs(x.in):''}</td><td class="r red">${x.out?rs(x.out):''}</td>${admin?`<td class="r">${x.fee?'':`<button class="b d" data-del="${esc(x.id)}">Delete</button>`}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty card">No money in or out recorded for this month yet.</div>'}
+  fillStudentPicker();
+  $('cbTable').innerHTML=e.length?`<table class="stack"><thead><tr><th>Date</th><th>Details</th><th>Category</th><th>Mode</th><th class="r">In</th><th class="r">Out</th>${admin?'<th></th>':''}</tr></thead><tbody>${e.map(x=>`<tr><td style="white-space:nowrap">${esc(x.date)}</td>
+    <td>${x.sid&&stu(x.sid)?nameBtn(stu(x.sid)):esc(x.desc)}${x.sub?`<div class="m">${esc(x.sub)}</div>`:''}</td><td>${esc(x.cat)}</td><td>${esc(x.mode)}</td><td class="r grn">${x.in?rs(x.in):''}</td><td class="r red">${x.out?rs(x.out):''}</td>
+    ${admin?`<td class="r">${x.fee?`<button class="b" data-pay="${esc(x.sid)}">Payments</button>`:`<button class="b d" data-del="${esc(x.id)}">Delete</button>`}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty card">No money in or out recorded for this month yet.</div>'}
 
 function renderStudents(){
-  if(!students.length){$('stTable').innerHTML='<div class="empty card">No students yet.</div>';return}
-  const l=[...students].sort((a,b)=>(!!a.end-!!b.end)||a.name.localeCompare(b.name));
-  $('stTable').innerHTML=`<table class="stack"><thead><tr><th>Name</th><th>Batch</th><th>Phone</th><th class="r">Monthly fee</th><th>Since</th><th>Status</th>${admin?'<th></th>':''}</tr></thead><tbody>${l.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.batch)}</td><td>${esc(s.phone)}</td><td class="r">${rs(s.fee)}</td><td>${esc(mName(s.start,1))}</td><td>${s.end?`<span class="st pend">Left ${esc(mName(s.end,1))}</span>`:'<span class="st paid">Active</span>'}</td>${admin?`<td class="r"><button class="b" data-edit="${esc(s.id)}">Edit</button> <button class="b ${s.end?'':'d'}" data-left="${esc(s.id)}">${s.end?'Re-join':'Mark left'}</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+  if(!students.length){$('stTable').innerHTML=`<div class="empty card">No students yet.${admin?' Use <b>+ Add student</b> above.':''}</div>`;return}
+  const q=$('sq').value.trim().toLowerCase();
+  const l=students.filter(s=>!q||s.name.toLowerCase().includes(q)||(s.phone||'').includes(q)||(s.batch||'').toLowerCase().includes(q)).sort((a,b)=>(!!a.end-!!b.end)||a.name.localeCompare(b.name));
+  $('stTable').innerHTML=`<table class="stack"><thead><tr><th>Name</th><th>Batch</th><th>Phone</th><th class="r">Monthly fee</th><th>Since</th><th>Status</th>${admin?'<th></th>':''}</tr></thead><tbody>${l.map(s=>`<tr><td>${nameBtn(s)}</td><td>${esc(s.batch)}</td><td>${esc(s.phone)}</td><td class="r">${rs(s.fee)}</td><td>${esc(mName(s.start,1))}</td><td>${s.end?`<span class="st pend">Left ${esc(mName(s.end,1))}</span>`:'<span class="st paid">Active</span>'}</td>${admin?`<td class="r"><button class="b" data-edit="${esc(s.id)}">Edit</button> <button class="b ${s.end?'':'d'}" data-left="${esc(s.id)}">${s.end?'Re-join':'Mark left'}</button></td>`:''}</tr>`).join('')||'<tr><td colspan="7" class="empty">No students match.</td></tr>'}</tbody></table>`}
 
 function renderStaff(){
   $('mTable').innerHTML=`<table class="stack"><thead><tr><th>Email</th><th>Access</th><th>Added</th>${admin?'<th></th>':''}</tr></thead><tbody>${members.map(m=>`<tr><td><b>${esc(m.email)}</b>${m.email===me?' <span class="m">(you)</span>':''}</td>
@@ -366,54 +421,116 @@ function route(){view=['fees','cashbook','students','staff'].includes(location.h
   for(const v of['fees','cashbook','students','staff'])$('v-'+v).hidden=v!==view;
   for(const a of $('tabs').children)a.classList.toggle('on',a.getAttribute('href')==='#'+view);render()}
 addEventListener('hashchange',()=>{if(started)route()});
+// Names open the student's record; payment buttons open that month's payments, wherever they appear.
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rec]');if(r){openRec(r.dataset.rec);return}
+  const p=e.target.closest('[data-pay]');if(p&&p.dataset.pay)openPay(p.dataset.pay,p.dataset.m||month)});
 
-/* ---------- actions ---------- */
+/* ---------- toolbar actions ---------- */
 const go=k=>{month=addM(month,k);render();refresh({m:1})};
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('fstat').onclick=e=>{const b=e.target.closest('button');if(!b)return;fstat=b.dataset.f;for(const x of $('fstat').children)x.classList.toggle('on',x===b);renderFees()};
-$('q').oninput=renderFees;$('fbatch').onchange=renderFees;
-
+$('q').oninput=renderFees;$('fbatch').onchange=renderFees;$('sq').oninput=renderStudents;
 $('copyPend').onclick=async()=>{const r=students.filter(s=>eligible(s,month)).map(s=>({s,...statusOf(s,month)})).filter(r=>r.st!=='paid');
   const txt=`Fees pending for ${mName(month)} (${r.length}):\n`+r.map((r,i)=>`${i+1}. ${r.s.name}${r.s.batch?' ('+r.s.batch+')':''} – ${rs(r.due)}${r.s.phone?' – '+r.s.phone:''}`).join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Pending list copied, paste it into WhatsApp')}catch{toast('Copy was blocked by the browser')}};
-$('csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Student','Batch','Phone','Fee','Received','Mode','Date','Status','Note'],...students.filter(s=>eligible(s,month)).map(s=>{const r=statusOf(s,month);return[s.name,s.batch,s.phone,r.fee,r.amt,r.p?.mode,r.p?.date,r.st==='paid'?'Paid':r.st==='part'?'Part paid':'Pending',r.p?.note]})];
+function download(name,rows){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const url=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));
-  const a=document.createElement('a');a.href=url;a.download=`oxygen-fees-${month}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('csv').onclick=()=>download(`oxygen-fees-${month}.csv`,[['Student','Batch','Phone','Fee','Received','Mode','Last paid','Status','Note'],
+  ...students.filter(s=>eligible(s,month)).map(s=>{const r=statusOf(s,month);return[s.name,s.batch,s.phone,r.fee,r.amt,r.modes,r.last?.date,LAB[r.st],r.last?.note]})]);
 
-function openPay(sid){const s=students.find(x=>x.id===sid);if(!s)return;payStudent=s;const r=statusOf(s,month);
-  $('dTitle').textContent=r.p?'Edit payment':'Record payment';$('dSub').textContent=`${s.name} · ${mName(month)} · fee ${rs(r.fee)}`;
-  $('pAmt').value=r.p?r.amt:r.fee;$('pDate').value=r.p?.date||today();$('pNote').value=r.p?.note||'';setMode(r.p?.mode||'Cash');$('pDel').hidden=!r.p;
-  $('ov').classList.add('on');$('pAmt').focus()}
-function setMode(m){payMode=m;for(const b of $('pMode').children)b.classList.toggle('on',b.dataset.v===m)}
-$('pMode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)};
-const closePay=()=>$('ov').classList.remove('on');$('pCancel').onclick=closePay;
-$('ov').onclick=e=>{if(e.target===$('ov'))closePay()};addEventListener('keydown',e=>{if(e.key==='Escape')closePay()});
-$('payForm').onsubmit=async e=>{e.preventDefault();const s=payStudent,amt=+$('pAmt').value;if(!s||!(amt>0))return;const r=statusOf(s,month);
-  if(await write(sb.from('fees_payments').upsert({id:`${s.id}_${month}`,student_id:s.id,month,amount:amt,fee:r.fee,mode:payMode,paid_on:$('pDate').value,note:$('pNote').value.trim()}),`${s.name}: ${rs(amt)} by ${payMode.toLowerCase()} saved`,{m:1}))closePay()};
-$('pDel').onclick=async()=>{const s=payStudent;if(await write(sb.from('fees_payments').delete().eq('id',`${s.id}_${month}`),`${s.name} marked not paid`,{m:1}))closePay()};
-$('feeTable').onclick=e=>{const b=e.target.closest('[data-pay]');if(b)openPay(b.dataset.pay)};
-
-function fillCats(){$('lCat').innerHTML=CATS[$('lType').value].map(c=>`<option>${c}</option>`).join('')}
-$('lType').onchange=fillCats;fillCats();$('lDate').value=today();
-$('ledForm').onsubmit=async e=>{e.preventDefault();const amt=+$('lAmt').value,d=$('lDate').value;if(!(amt>0)||!d)return;
-  if(await write(sb.from('fees_ledger').insert({id:uid('l'),type:$('lType').value,cat:$('lCat').value,amount:amt,mode:$('lMode').value,entry_date:d,month:d.slice(0,7),note:$('lNote').value.trim()}),'Entry added'+(d.slice(0,7)!==month?' to '+mName(d.slice(0,7)):''),{m:1})){$('lAmt').value='';$('lNote').value=''}};
-$('cbTable').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;
-  if(b.dataset.armed)await write(sb.from('fees_ledger').delete().eq('id',b.dataset.del),'Entry deleted',{m:1});else{b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000)}};
-
-function resetSt(){editing=null;$('stForm').reset();$('sStart').value=month;$('stTitle').textContent='Add a student';$('sSave').textContent='Add student';$('sCancel').hidden=true}
-$('sCancel').onclick=resetSt;
+/* ---------- add / edit student ---------- */
+function openSt(id,after){editing=id||null;stAfter=after||null;const s=id&&stu(id);$('stForm').reset();
+  $('sName').value=s?.name||'';$('sBatch').value=s?.batch||'';$('sPhone').value=s?.phone||'';$('sFee').value=s?s.fee:'';$('sStart').value=s?.start||month;
+  $('stTitle').textContent=s?'Edit '+s.name:'Add a student';$('sSave').textContent=s?'Save changes':'Add student';openOv('stOv')}
+$('addStTop').onclick=$('addStTab').onclick=()=>openSt();
 $('stForm').onsubmit=async e=>{e.preventDefault();const name=$('sName').value.trim();if(!name)return;
   const row={name,batch:$('sBatch').value.trim(),phone:$('sPhone').value.trim(),fee:+$('sFee').value||0,start_month:$('sStart').value||month};
-  const q=editing?sb.from('fees_students').update(row).eq('id',editing):sb.from('fees_students').insert({id:uid('s'),...row});
-  if(await write(q,editing?'Student updated':name+' added',{s:1}))resetSt()};
+  const id=editing||uid('s'),after=stAfter;
+  const q=editing?sb.from('fees_students').update(row).eq('id',id):sb.from('fees_students').insert({id,...row});
+  if(await write(q,editing?'Student updated':name+' added',{s:1})){closeOv('stOv');if(after)after(id)}};
 $('stTable').onclick=async e=>{const ed=e.target.closest('[data-edit]'),lf=e.target.closest('[data-left]');
-  if(ed){const s=students.find(x=>x.id===ed.dataset.edit);editing=s.id;$('sName').value=s.name;$('sBatch').value=s.batch||'';$('sPhone').value=s.phone||'';$('sFee').value=s.fee;$('sStart').value=s.start;$('stTitle').textContent='Edit '+s.name;$('sSave').textContent='Save changes';$('sCancel').hidden=false;$('stForm').scrollIntoView({behavior:'smooth'})}
-  if(lf){const s=students.find(x=>x.id===lf.dataset.left);await write(sb.from('fees_students').update({end_month:s.end?null:ymNow}).eq('id',s.id),s.end?s.name+' re-joined':s.name+' marked as left from '+mName(ymNow),{s:1})}};
+  if(ed)openSt(ed.dataset.edit);
+  if(lf){const s=stu(lf.dataset.left);await write(sb.from('fees_students').update({end_month:s.end?null:ymNow}).eq('id',s.id),s.end?s.name+' re-joined':s.name+' marked as left from '+mName(ymNow),{s:1})}};
 $('bulkAdd').onclick=async()=>{const rows=$('bulk').value.split('\n').map(l=>l.split(',').map(x=>x.trim())).filter(p=>p[0])
     .map(([name,batch='',fee='0',phone=''])=>({id:uid('s'),name,batch,phone,fee:+fee.replace(/[^\d.]/g,'')||0,start_month:month}));
   if(rows.length&&await write(sb.from('fees_students').insert(rows),rows.length+' students added',{s:1}))$('bulk').value=''};
 
+/* ---------- payments for one student and month ---------- */
+async function openPay(sid,m){if(!stu(sid))return;payCtx={sid,m,ps:null};$('pList').innerHTML='<p class="m">Loading…</p>';fillPay();openOv('payOv');await loadPay()}
+async function loadPay(){const c=payCtx;if(!c)return;const{data,error}=await sb.from('fees_payments').select('*').eq('student_id',c.sid).eq('month',c.m);
+  if(payCtx!==c)return;if(error){$('pList').innerHTML='<p class="m">Could not load payments.</p>';return}c.ps=data.map(mapP);fillPay()}
+function fillPay(){const c=payCtx,s=stu(c.sid);if(!s)return;const r=sumUp(s,c.ps||[]);
+  $('dTitle').textContent=`${s.name} · ${mName(c.m)}`;$('dSub').innerHTML=`Fee ${rs(r.fee)} · received ${rs(r.amt)} · ${badge(r)}`;
+  $('pList').innerHTML=!c.ps?'<p class="m">Loading…</p>':r.ps.length?`<table class="mini">${r.ps.map(p=>`<tr><td style="white-space:nowrap">${esc(p.date)}</td><td>${esc(p.mode)}${p.note?`<div class="m">${esc(p.note)}</div>`:''}</td><td class="r">${rs(p.amount)}</td>${admin?`<td class="r"><button type="button" class="b d" data-pdel="${esc(p.id)}">Delete</button></td>`:''}</tr>`).join('')}</table>`:'<p class="m">No payment recorded for this month yet.</p>';
+  const show=admin;$('pAdd').hidden=!show;$('pSave').hidden=!show;
+  if(show&&c.ps&&!c.filled){c.filled=1;$('pAddT').textContent=r.ps.length?'Add another payment':'Record a payment';$('pAmt').value=r.due||r.fee;$('pDate').value=today();$('pNote').value='';setMode('Cash')}}
+function setMode(m){payMode=m;for(const b of $('pMode').children)b.classList.toggle('on',b.dataset.v===m)}
+$('pMode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)};
+$('payForm').onsubmit=async e=>{e.preventDefault();const c=payCtx,s=c&&stu(c.sid),amt=+$('pAmt').value;if(!s||!c.ps||!(amt>0))return;
+  const fee=sumUp(s,c.ps).fee;
+  if(await write(sb.from('fees_payments').insert({id:uid('p'),student_id:s.id,month:c.m,amount:amt,fee,mode:payMode,paid_on:$('pDate').value,note:$('pNote').value.trim()}),`${s.name}: ${rs(amt)} by ${payMode.toLowerCase()} for ${mName(c.m)} saved`,{m:1}))closeOv('payOv')};
+$('pList').onclick=async e=>{const b=e.target.closest('[data-pdel]');if(!b)return;
+  if(b.dataset.armed){await write(sb.from('fees_payments').delete().eq('id',b.dataset.pdel),'Payment deleted',{m:1})}else{b.dataset.armed=1;b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000)}};
+
+/* ---------- a student's full record ---------- */
+async function openRec(sid){const s=stu(sid);if(!s)return;recId=sid;$('rName').textContent=s.name;$('rMonths').innerHTML=$('rOther').innerHTML='<p class="m">Loading…</p>';$('rSum').innerHTML='';openOv('recOv');await loadRec()}
+async function loadRec(){const sid=recId,s=stu(sid);if(!s)return;
+  const[a,b]=await Promise.all([sb.from('fees_payments').select('*').eq('student_id',sid),sb.from('fees_ledger').select('*').eq('student_id',sid).order('entry_date',{ascending:false})]);
+  if(recId!==sid)return;if(a.error||b.error){$('rMonths').innerHTML='<p class="m">Could not load this record.</p>';return}
+  const ps=a.data.map(mapP),other=b.data.map(mapL);
+  const last=s.end&&s.end<ymNow?s.end:ymNow,ms=[];for(let m=s.start;m<=last&&ms.length<240;m=addM(m,1))ms.push(m);
+  const extra=[...new Set(ps.map(p=>p.month))].filter(m=>!ms.includes(m));
+  const rows=[...ms,...extra].sort().reverse().map(m=>({m,...sumUp(s,ps.filter(p=>p.month===m))}));
+  const paidFees=ps.reduce((x,p)=>x+p.amount,0),otherIn=other.filter(l=>l.type==='in').reduce((x,l)=>x+l.amount,0);
+  const due=rows.filter(r=>ms.includes(r.m)&&r.st!=='paid'),dueAmt=due.reduce((x,r)=>x+r.due,0);
+  $('rName').textContent=s.name;
+  $('rMeta').textContent=[s.batch,s.phone,rs(s.fee)+' a month','since '+mName(s.start),s.end?'left '+mName(s.end):''].filter(Boolean).join(' · ');
+  $('rSum').innerHTML=[['Monthly fees paid',rs(paidFees),'grn',''],['Other payments',rs(otherIn),'',''],['Pending',rs(dueAmt),dueAmt?'red':'grn',due.length?`${due.length} month${due.length>1?'s':''} not fully paid`:'All months paid']]
+    .map(([k,v,c,sub])=>`<div class="card"><div class="m">${k}</div><div class="num ${c}">${v}</div>${sub?`<div class="m">${sub}</div>`:''}</div>`).join('');
+  $('rMonths').innerHTML=rows.length?`<table class="stack mini"><thead><tr><th>Month</th><th class="r">Fee</th><th class="r">Received</th><th>Mode</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td style="white-space:nowrap"><b>${esc(mName(r.m))}</b></td><td class="r">${rs(r.fee)}</td><td class="r">${r.ps.length?rs(r.amt):'—'}</td><td>${esc(r.modes)}${r.last?`<div class="m">${esc(r.last.date)}</div>`:''}</td><td>${badge(r)}</td>
+    <td class="r">${admin&&r.st!=='paid'?`<button class="b p" data-pay="${esc(s.id)}" data-m="${esc(r.m)}">Record</button>`:r.ps.length?`<button class="b" data-pay="${esc(s.id)}" data-m="${esc(r.m)}">Payments</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="m">Fees start in '+esc(mName(s.start))+'.</p>';
+  $('rOther').innerHTML=other.length?`<table class="mini">${other.map(l=>`<tr><td style="white-space:nowrap">${esc(l.date)}</td><td>${esc(l.cat)}${l.note?`<div class="m">${esc(l.note)}</div>`:''}</td><td>${esc(l.mode)}</td><td class="r ${l.type==='in'?'grn':'red'}">${rs(l.amount)}</td></tr>`).join('')}</table>`:'<p class="m">No admission fee or other payments recorded.</p>';
+  $('rPay').dataset.m=(due[due.length-1]?.m)||ymNow;$('rPay').textContent=due.length?'Record payment for '+mName(due[due.length-1].m):'Record payment';}
+$('rEdit').onclick=()=>recId&&openSt(recId);
+$('rPay').onclick=()=>recId&&openPay(recId,$('rPay').dataset.m||ymNow);
+
+/* ---------- cash book entry ---------- */
+function fillStudentPicker(){const cur=$('lStu').value;
+  const act=students.filter(s=>!s.end||s.end>=ymNow).sort((a,b)=>a.name.localeCompare(b.name));
+  $('lStu').innerHTML='<option value="">Choose a student…</option>'+act.map(s=>`<option value="${esc(s.id)}"${s.id===cur?' selected':''}>${esc(s.name)}${s.batch?' · '+esc(s.batch):''}</option>`).join('')}
+function fillCats(){$('lCat').innerHTML=CATS[$('lType').value].map(c=>`<option>${esc(c)}</option>`).join('');ledUi()}
+function ledUi(){const t=$('lType').value,c=$('lCat').value,mon=c===MONTHLY;
+  $('lStuL').hidden=t!=='in';$('lStu').required=NEEDS_STUDENT.includes(c);$('lMonL').hidden=!mon;$('lMon').required=mon;
+  $('lStu').options[0].textContent=NEEDS_STUDENT.includes(c)?'Choose a student…':'No student (optional)';
+  $('lNote').placeholder=t==='out'?'e.g. March ground rent':'Receipt no. or UPI ref';ledHint()}
+let hintSeq=0;
+async function ledHint(){const h=$('lHint'),sid=$('lStu').value,s=stu(sid),c=$('lCat').value,seq=++hintSeq;
+  if(!s||$('lType').value!=='in'){h.hidden=true;return}
+  if(c!==MONTHLY){h.hidden=false;h.textContent=`Will be saved to ${s.name}'s record.`;return}
+  const m=$('lMon').value;if(!m){h.hidden=true;return}
+  const{data}=await sb.from('fees_payments').select('*').eq('student_id',sid).eq('month',m);if(seq!==hintSeq)return;
+  const r=sumUp(s,(data||[]).map(mapP));h.hidden=false;
+  h.innerHTML=`${esc(s.name)} · ${esc(mName(m))}: fee ${rs(r.fee)}, received ${rs(r.amt)} ${badge(r)}`+(m<s.start?' <b>Before this student\'s start month.</b>':'');
+  if($('lAmt').dataset.auto!=='0')$('lAmt').value=r.due||'';$('lAmt').dataset.auto='1'}
+$('lType').onchange=fillCats;$('lCat').onchange=ledUi;$('lStu').onchange=ledHint;$('lMon').onchange=ledHint;
+$('lAmt').oninput=()=>{$('lAmt').dataset.auto='0'};
+$('lNewSt').onclick=()=>openSt(null,id=>{fillStudentPicker();$('lStu').value=id;ledHint()});
+fillStudentPicker();fillCats();$('lDate').value=today();$('lMon').value=month;
+$('ledForm').onsubmit=async e=>{e.preventDefault();const amt=+$('lAmt').value,d=$('lDate').value,t=$('lType').value,c=$('lCat').value,sid=t==='in'?$('lStu').value:'',s=stu(sid);
+  if(!(amt>0)||!d)return;if(NEEDS_STUDENT.includes(c)&&!s)return toast('Choose the student first');
+  let q,msg;
+  if(c===MONTHLY){const m=$('lMon').value;if(!m)return toast('Choose the month');
+    const{data}=await sb.from('fees_payments').select('fee').eq('student_id',sid).eq('month',m).limit(1);
+    q=sb.from('fees_payments').insert({id:uid('p'),student_id:sid,month:m,amount:amt,fee:+(data?.[0]?.fee||s.fee)||0,mode:$('lMode').value,paid_on:d,note:$('lNote').value.trim()});
+    msg=`${s.name}: ${rs(amt)} for ${mName(m)} saved`}
+  else{q=sb.from('fees_ledger').insert({id:uid('l'),type:t,cat:c,student_id:sid||null,amount:amt,mode:$('lMode').value,entry_date:d,month:d.slice(0,7),note:$('lNote').value.trim()});
+    msg=(s?`${c} for ${s.name}`:'Entry')+' saved'+(d.slice(0,7)!==month?' in '+mName(d.slice(0,7)):'')}
+  if(await write(q,msg,{m:1})){$('lAmt').value='';$('lAmt').dataset.auto='1';$('lNote').value='';ledHint()}};
+$('cbTable').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.armed)await write(sb.from('fees_ledger').delete().eq('id',b.dataset.del),'Entry deleted',{m:1});else{b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000)}};
+
+/* ---------- staff ---------- */
 $('mForm').onsubmit=async e=>{e.preventDefault();const email=$('mEmail').value.trim().toLowerCase();if(!email)return;
   if(members.some(m=>m.email===email))return toast('That email is already on the staff list');
   if(await write(sb.from('fees_members').insert({email,role:$('mRole').value}),email+' added. Send them this page\'s link.',{t:1}))$('mEmail').value=''};

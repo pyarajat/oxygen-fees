@@ -31,14 +31,15 @@ create table public.fees_payments (
   paid_on date not null,
   note text not null default '',
   sample boolean not null default false,
-  created_at timestamptz not null default now(),
-  unique (student_id, month)
+  created_at timestamptz not null default now()
 );
 create index fees_payments_month_idx on public.fees_payments (month);
+create index fees_payments_student_idx on public.fees_payments (student_id);
 
 create table public.fees_ledger (
   id text primary key,
   type text not null check (type in ('in','out')),
+  student_id text references public.fees_students(id) on delete set null,
   cat text not null,
   amount numeric(10,2) not null check (amount > 0),
   mode text not null check (mode in ('Cash','Online')),
@@ -49,6 +50,7 @@ create table public.fees_ledger (
   created_at timestamptz not null default now()
 );
 create index fees_ledger_month_idx on public.fees_ledger (month);
+create index fees_ledger_student_idx on public.fees_ledger (student_id);
 
 -- Role of the signed-in user, only for a confirmed email.
 create or replace function public.fees_role() returns text
