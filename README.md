@@ -20,4 +20,4 @@ Security is enforced in the database (Supabase row level security), not by the p
 
 ## Supabase objects
 
-In the project, everything for this app starts with `fees_`: the tables `fees_members`, `fees_students`, `fees_payments`, `fees_ledger`, and the functions `fees_role`, `fees_is_member`, `fees_is_admin`.
+The Supabase project is `oxygen-cricket-fees` (Mumbai). To rebuild it, run `supabase/setup.sql` in a new project's SQL Editor, then add the first admin. Everything for this app starts with `fees_`: the tables `fees_members`, `fees_students`, `fees_payments`, `fees_ledger`, and the functions `fees_role`, `fees_is_member`, `fees_is_admin`.

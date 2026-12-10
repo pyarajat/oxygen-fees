@@ -202,8 +202,8 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 <script>
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
 {
-// Supabase project "oxygen-sports-park". The publishable key is meant to be public: access is enforced by row level security.
-const SB_URL='https://mnvmxgajkkojwbiqijlf.supabase.co',SB_KEY='sb_publishable_PQ53BHINvCiGYnxcEhxMdg_RFnTYEMo';
+// Supabase project "oxygen-cricket-fees". The publishable key is meant to be public: access is enforced by row level security.
+const SB_URL='https://rbqvubkqhatgztwffcnh.supabase.co',SB_KEY='sb_publishable_QxcpsQea9i-U36o9ToLsHg_D_mg4cut';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rs=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
