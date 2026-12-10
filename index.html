@@ -7,103 +7,185 @@
 <meta name="description" content="Live fees register and cash book for Oxygen Cricket Academy. Staff sign in to see which students have paid and which are pending.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a club treasurer's working tool, clear and quick, no ornament
-   IDEA: the ground's scoreboard, collected runs against the target for the month
-   PICTURE: the big collected-vs-expected scoreboard with cash/online split, then the register
-   COLOUR and TYPE: pitch green band, white panels, leather red for pending; Barlow Condensed scoreboard figures, Barlow text
-   LAYOUT: green header with month switcher, scoreboard + 6-month trend, then tabs: Fees, Cash book, Students */
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f1,#101512);--panel:light-dark(#fff,#18201b);--ink:light-dark(#17201a,#e8ede9);--mute:light-dark(#5d6a61,#9aa89e);--line:light-dark(#dfe3dd,#2a352e);--green:#0f4a33;--green2:light-dark(#1d7a52,#3fbf85);--red:light-dark(#b8232b,#ff6b6b);--amber:light-dark(#9a6400,#f0b545);--online:light-dark(#2456a6,#7aa7ff)}
+/* Fees office for a cricket academy: calm app shell, pitch-green top bar,
+   one bold element (the collected-vs-expected meter, set like a scoreboard),
+   everything else quiet. One family, Archivo, normal width for text and
+   narrow width with tabular figures for money. */
+:root{color-scheme:light dark;
+  --pitch:#0E3B2E;--pitch2:#15503F;
+  --bg:light-dark(#F3F6F4,#0F1412);--panel:light-dark(#FFFFFF,#171E1B);--sunk:light-dark(#F7F9F8,#131917);
+  --ink:light-dark(#16201B,#E6ECE8);--mute:light-dark(#5E6B64,#97A59D);--line:light-dark(#DDE3DF,#28322D);--line2:light-dark(#EBEFEC,#202925);
+  --green2:light-dark(#1F7A4D,#4CC38A);--red:light-dark(#B3261E,#F2756B);--amber:light-dark(#A86A00,#E8B34B);--online:light-dark(#2F5BA8,#7EA6F0);
+  --paidbg:light-dark(#E3F2EA,#173326);--pendbg:light-dark(#FBE7E5,#3A1E1C);--partbg:light-dark(#FBF0DB,#36290F);
+  --r:10px;--shadow:0 1px 2px light-dark(rgba(16,40,30,.06),rgba(0,0,0,.3))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
-.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-header{background:var(--green);color:#fff;padding-bottom:84px}
-.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
-h1{margin:0;font-size:clamp(30px,4.4vw,46px);line-height:1.05;text-wrap:balance}
-.sub{color:#cfe3d6;margin:4px 0 0}
-.month{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:12px;padding:4px}
-.month b{font:700 22px "Barlow Condensed";min-width:9ch;text-align:center;white-space:nowrap}
-.month button{background:none;border:0;color:#fff;width:44px;height:44px;border-radius:9px;font-size:22px;cursor:pointer}.month button:hover{background:rgba(255,255,255,.15)}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:99px;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:#7be3a8;animation:p 2s infinite}@keyframes p{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){.dot{animation:none}}
-.board{margin-top:-64px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
-.big{font-size:clamp(44px,7vw,72px);line-height:1;font-weight:700;white-space:nowrap}
-.of{color:var(--mute);font-size:18px}
-.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:light-dark(#fbe3e3,#3a1f22);margin:16px 0 10px}
-.bar i{display:block;height:100%}.cash{background:var(--green2)}.onl{background:var(--online)}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
-.tile{border-top:1px solid var(--line);padding-top:10px}.tile small{display:block;color:var(--mute);font-size:14px}
-.num{font-size:28px;font-weight:700;white-space:nowrap}.red{color:var(--red)}.grn{color:var(--green2)}
-.fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-h2{font-size:26px;margin:0 0 4px;line-height:1.1}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:8px 0 16px;overflow-x:auto}
-.tabs a{padding:12px 16px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
-.tabs a.on{color:var(--ink);border-color:var(--red)}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
-textarea{width:100%;min-height:110px}
-button.b{font:600 15px Barlow,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
-button.p{background:var(--green);color:#fff;border-color:var(--green)}button.d{color:var(--red)}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--online);outline-offset:2px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:var(--panel);color:var(--mute);font:600 15px Barlow,system-ui,sans-serif;min-height:42px;padding:0 14px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--panel)}
-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-th{font-size:13px;color:var(--mute);font-weight:600;background:light-dark(#f7f8f5,#1c241f)}
-td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.st{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
-.st.paid{background:light-dark(#dff3e8,#183a2a);color:var(--green2)}.st.pend{background:light-dark(#fbe3e3,#3a1f22);color:var(--red)}.st.part{background:light-dark(#fbf0d9,#3a2f16);color:var(--amber)}
-.m{font-size:13px;color:var(--mute)}.empty{padding:28px;text-align:center;color:var(--mute)}
-.ro{font-size:14px;color:var(--mute);margin-left:auto}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
-label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:16px;z-index:9}.ov.on{display:grid}
-.dlg{background:var(--panel);border-radius:16px;padding:22px;width:min(440px,100%);display:grid;gap:12px}
-.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;display:none;z-index:10}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-.scroll{overflow-x:auto}
-@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
-</style>
-<style>
-.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--green)}
-.gate .dlg{width:min(420px,100%)}
-.gate h1{color:var(--ink);font-size:34px}
-.gate .msg{font-size:15px;padding:10px 12px;border-radius:10px;background:light-dark(#fbe3e3,#3a1f22);color:var(--red)}
-.gate .msg.ok{background:light-dark(#dff3e8,#183a2a);color:var(--green2)}
-.linkb{background:none;border:0;color:var(--online);font:inherit;font-size:15px;cursor:pointer;padding:8px 0;min-height:44px;text-align:left}
-.out{background:rgba(255,255,255,.12);border:0;color:#fff;font:600 14px Barlow,system-ui,sans-serif;border-radius:99px;padding:4px 12px;cursor:pointer;min-height:32px}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Archivo,system-ui,sans-serif;font-stretch:100%;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.fig1,.big,.num,td.r,.of,#mlabel{font-stretch:82%;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:20px;line-height:1.2}
+.m{font-size:13.5px;color:var(--mute)}
+.wrap{max-width:1240px;margin:0 auto}
 [hidden]{display:none!important}
+
+/* ---- top bar ---- */
+.topbar{background:var(--pitch);color:#fff;position:sticky;top:0;z-index:5}
+.tb{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px);min-height:60px;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.brand b{display:block;font-size:15px;line-height:1.15}.brand span{display:block;font-size:12.5px;color:#A9C7B9}
+.ball{width:30px;height:30px;flex:none}
+.tabs{display:flex;gap:2px;align-self:stretch;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{display:flex;align-items:center;padding:0 14px;color:#C5DACF;text-decoration:none;font-weight:600;font-size:14.5px;white-space:nowrap;border-bottom:3px solid transparent;border-top:3px solid transparent;flex:none}
+.tabs a:hover{color:#fff}
+.tabs a.on{color:#fff;border-bottom-color:#E7C77A}
+.tbr{margin-left:auto;display:flex;align-items:center;gap:12px;flex:none}
+.addst{background:#fff;color:var(--pitch);border:0;border-radius:8px;font:700 14.5px Archivo,system-ui,sans-serif;min-height:38px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.addst:hover{background:#EAF3EE}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:#C5DACF}
+#role{display:grid;line-height:1.2;text-align:right}#role b{color:#fff;font-size:13.5px}#role span{max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.out{background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;font:600 13px Archivo,system-ui,sans-serif;border-radius:8px;min-height:34px;padding:0 10px;cursor:pointer}
+.out:hover{background:rgba(255,255,255,.08)}
+
+/* ---- page head ---- */
+.page{padding:20px max(3vw,16px) 48px}
+.pagehead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:16px}
+.month{display:flex;align-items:center;gap:4px}
+.month button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+.month button:hover{border-color:var(--mute)}
+#mlabel{font-size:28px;line-height:1.1;font-weight:700;min-width:8.5ch;text-align:center;padding:0 6px;white-space:nowrap}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green2);box-shadow:0 0 0 3px var(--paidbg)}
+
+/* ---- overview ---- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.overview{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;margin-bottom:22px}
+.lbl{font-size:13.5px;color:var(--mute);font-weight:500}
+.score{padding:20px 22px 18px}
+.fig1{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:4px}
+.big{font-size:clamp(40px,6vw,58px);line-height:1;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.of{font-size:18px;color:var(--mute);white-space:nowrap}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--pendbg);margin:16px 0 10px}
+.bar i{display:block;height:100%}.cash{background:var(--green2)}.onl{background:var(--online)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--mute)}
+.key span{white-space:nowrap}.key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--c)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.trio>div{padding:14px 22px}.trio>div+div{border-left:1px solid var(--line)}
+.num{display:block;font-size:26px;font-weight:700;line-height:1.2;white-space:nowrap;margin-top:2px}
+.red{color:var(--red)}.grn{color:var(--green2)}
+.chartp{padding:18px 18px 14px;display:flex;flex-direction:column}
+.fig{position:relative;min-height:200px;flex:1;margin:8px 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---- section toolbars, forms, controls ---- */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px;min-height:42px;width:100%}
+.tools input,.tools select{width:auto}
+#q,#sq{min-width:200px}
+textarea{min-height:110px}
+input:hover,select:hover{border-color:light-dark(#BCC7C0,#3A4640)}
+button.b{font:600 14.5px Archivo,system-ui,sans-serif;min-height:42px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+button.b:hover{border-color:var(--mute)}
+button.p{background:var(--pitch);color:#fff;border-color:var(--pitch)}button.p:hover{background:var(--pitch2);border-color:var(--pitch2)}
+button.d{color:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--online);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;color:var(--mute);font:600 14px Archivo,system-ui,sans-serif;min-height:40px;padding:0 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--pitch);color:#fff}
+label{display:grid;gap:5px;font-size:13.5px;color:var(--mute);font-weight:500}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+form.panel,details.panel{padding:18px 20px;margin-bottom:14px}
+form.panel h2{margin-bottom:12px}
+summary{cursor:pointer;font-weight:600}
+.linkb{background:none;border:0;color:var(--online);font:600 14px Archivo,system-ui,sans-serif;cursor:pointer;padding:6px 0;min-height:36px;text-align:left}
+.stu{display:grid;gap:5px}.stuh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;color:var(--mute);font-weight:500}.stuh .linkb{padding:0;min-height:0;font-size:13.5px}
+.hint{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:8px;background:var(--sunk);border:1px solid var(--line2)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px}
+.sum>div{padding:14px 18px;background:var(--panel)}
+.sum .card{background:none;border:0;border-radius:0;box-shadow:none}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.empty.card{background:var(--panel);border:1px dashed var(--line);border-radius:var(--r)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+
+/* ---- tables ---- */
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:12.5px;color:var(--mute);font-weight:600;background:var(--sunk);border-bottom:1px solid var(--line)}
+tbody tr:hover td{background:light-dark(#FAFBFA,#1A221E)}
+td.r,th.r{text-align:right;white-space:nowrap}
+.nm{background:none;border:0;padding:0;font:600 15.5px Archivo,system-ui,sans-serif;color:var(--ink);cursor:pointer;text-align:left;min-height:28px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.nm:hover{color:var(--pitch2);text-decoration-color:currentColor}
+:root[data-theme=dark] .nm:hover{color:var(--green2)}
+.st{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.st.paid{background:var(--paidbg);color:var(--green2)}.st.pend{background:var(--pendbg);color:var(--red)}.st.part{background:var(--partbg);color:var(--amber)}
+table.mini{box-shadow:none;font-size:14.5px}
+table.mini:not(.stack) td,.dlg table.stack td{padding:9px 12px}
+
+/* ---- dialogs ---- */
+.ov{position:fixed;inset:0;background:rgba(9,22,16,.5);display:none;place-items:center;padding:16px;z-index:9}
+.ov.on{display:grid}
+.dlg{background:var(--panel);border-radius:14px;padding:22px;width:min(460px,100%);display:grid;gap:12px;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.dlg.wide{width:min(840px,100%)}
+.rhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+#rName{font-size:24px}
+#rMeta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+.h3{font-size:16px;margin:10px 0 0}
+#dSub .st{margin-left:4px}
+.dlg .sum{box-shadow:none;margin:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:11px 16px;border-radius:10px;display:none;z-index:20;font-weight:500;max-width:calc(100vw - 32px)}
+
+/* ---- sign-in ---- */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--pitch)}
+.gate .dlg{width:min(400px,100%);padding:28px}
+.gate h1{font-size:24px;line-height:1.2;color:var(--ink)}
+.gate .brand{color:var(--ink);margin-bottom:4px}.gate .brand span{color:var(--mute)}
+.gate .msg{font-size:14.5px;padding:10px 12px;border-radius:8px;background:var(--pendbg);color:var(--red)}
+.gate .msg.ok{background:var(--paidbg);color:var(--green2)}
+.gate button.b{width:100%}
+
+/* ---- narrow screens ---- */
+@media(max-width:980px){
+  .tb{flex-wrap:wrap;gap:0 12px;padding-top:8px}
+  .tabs{order:3;width:100%;margin:0 -6px}
+  .tabs a{padding:12px 10px}
+  .overview{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .brand span,#role span{display:none}
+  .who{gap:8px}
+  #mlabel{font-size:23px}
+  .trio>div{padding:12px 14px}.num{font-size:21px}
+  .score{padding:16px}
+  #q,#sq{min-width:0;flex:1}
+  table{font-size:14px}
+  .stack{border-radius:var(--r)}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line2)}.stack tbody tr:last-child{border-bottom:0}
+  .stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mute);font-size:12.5px}
+  .stack td:empty{display:none}
+  .dlg table.stack td{padding:3px 12px;padding-inline-start:8.5em}
+}
+@media(max-width:600px){
+  .addst{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:6;background:var(--pitch);color:#fff;min-height:50px;padding:0 18px;border-radius:99px;box-shadow:0 8px 24px rgba(9,22,16,.3);font-size:15px}
+  .addst:hover{background:var(--pitch2)}
+  .page{padding-bottom:96px}
+  .brand b{font-size:14px}
+  .trio>div{padding:12px}.num{font-size:19px}
+}
+@media(max-width:360px){#role{display:none}.trio{grid-template-columns:1fr}.trio>div+div{border-left:0;border-top:1px solid var(--line)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<style>
-header.band{padding-bottom:88px}
-.hdr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.addst{background:#fff;color:var(--green);border:0;border-radius:12px;font:700 16px Barlow,system-ui,sans-serif;min-height:44px;padding:0 16px;cursor:pointer}
-.nm{background:none;border:0;padding:0;font:700 16px Barlow,system-ui,sans-serif;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer;text-align:left;min-height:32px}
-.nm:hover{text-decoration-color:currentColor}
-.stu{display:grid;gap:2px}.stu .linkb{padding:2px 0;min-height:32px}
-.hint{margin-top:12px;font-size:15px;padding:10px 12px;border-radius:10px;background:light-dark(#f1f4ef,#1c241f)}
-.dlg{max-height:calc(100vh - 32px);overflow:auto}
-.dlg.wide{width:min(820px,100%)}
-.rhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.h3{font:700 20px "Barlow Condensed",Barlow,sans-serif;margin:8px 0 0}
-table.mini{font-size:15px}table.mini:not(.stack) td,.dlg table.stack td{padding:8px 10px}
-@media(max-width:600px){.dlg table.stack td{padding:3px 10px;padding-inline-start:8.5em}}
-#dSub .st{margin-left:4px}
-</style>
 </head>
 <body>
 <div class="gate" id="gate">
   <form class="dlg" id="authForm">
-    <h1>Oxygen Cricket Academy · Fees</h1>
+    <div class="brand"><svg class="ball" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#B3261E"/><circle cx="16" cy="16" r="15" fill="none" stroke="rgba(0,0,0,.18)"/><path d="M10 2.6c3.6 5 3.6 21.8 0 26.8M22 2.6c-3.6 5-3.6 21.8 0 26.8" fill="none" stroke="#F6E3D4" stroke-width="1.3" stroke-dasharray="1.6 1.8"/></svg><div><b>Oxygen Cricket Academy</b><span>Fees office</span></div></div>
+    <h1>Sign in</h1>
     <p class="m" id="aIntro" style="margin:0">Sign in with the email the admin added to the staff list.</p>
     <div class="msg" id="aMsg" hidden></div>
     <div id="aFields">
@@ -118,30 +200,34 @@ table.mini{font-size:15px}table.mini:not(.stack) td,.dlg table.stack td{padding:
 </div>
 
 <div id="app" hidden>
-<header class="band"><div class="wrap top">
-  <div><h1>Oxygen Cricket Academy · Fees</h1><p class="sub"><span class="chip"><span class="dot"></span><span id="live">Connecting…</span></span> <span class="chip" id="role"></span> <button class="out" id="signOut">Sign out</button></p></div>
-  <div class="hdr"><button class="addst admin" id="addStTop" hidden>+ Add student</button>
-  <div class="month"><button id="prev" aria-label="Previous month">‹</button><b id="mlabel"></b><button id="next" aria-label="Next month">›</button></div></div>
+<header class="topbar"><div class="tb">
+  <div class="brand"><svg class="ball" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#B3261E"/><circle cx="16" cy="16" r="15" fill="none" stroke="rgba(0,0,0,.18)"/><path d="M10 2.6c3.6 5 3.6 21.8 0 26.8M22 2.6c-3.6 5-3.6 21.8 0 26.8" fill="none" stroke="#F6E3D4" stroke-width="1.3" stroke-dasharray="1.6 1.8"/></svg><div><b>Oxygen Cricket Academy</b><span>Fees office</span></div></div>
+  <nav class="tabs" id="tabs"><a href="#fees">Fee register</a><a href="#cashbook">Cash book</a><a href="#students">Students</a><a href="#staff">Staff</a></nav>
+  <div class="tbr"><button class="addst admin" id="addStTop" hidden>+ Add student</button><div class="who"><span id="role"></span><button class="out" id="signOut">Sign out</button></div></div>
 </div></header>
 
-<main class="band" style="padding-top:0"><div class="wrap">
-  <section class="board">
-    <div class="card">
-      <div class="m">Fees collected this month</div>
-      <div><span class="big" id="col">₹0</span> <span class="of" id="exp">of ₹0 expected</span></div>
-      <div class="bar" aria-hidden="true"><i class="cash" id="bcash"></i><i class="onl" id="bonl"></i></div>
-      <div class="key"><span style="--c:var(--green2)" id="kcash">Cash ₹0</span><span style="--c:var(--online)" id="konl">Online ₹0</span><span style="--c:var(--red)" id="kpend">Pending ₹0</span></div>
-      <div class="tiles">
-        <div class="tile"><small>Students pending</small><span class="num red" id="tpend">0</span></div>
-        <div class="tile"><small>Expenses (out)</small><span class="num" id="tout">₹0</span></div>
-        <div class="tile"><small>Net this month</small><span class="num" id="tnet">₹0</span></div>
+<main class="page"><div class="wrap">
+  <div class="pagehead">
+    <div class="month"><button id="prev" aria-label="Previous month">‹</button><h1 id="mlabel"></h1><button id="next" aria-label="Next month">›</button></div>
+    <span class="live"><span class="dot"></span><span id="live">Connecting…</span></span>
+  </div>
+  <section class="overview">
+    <div class="panel">
+      <div class="score">
+        <div class="lbl">Fees collected</div>
+        <div class="fig1"><span class="big" id="col">₹0</span><span class="of" id="exp">of ₹0 expected</span></div>
+        <div class="bar" aria-hidden="true"><i class="cash" id="bcash"></i><i class="onl" id="bonl"></i></div>
+        <div class="key"><span style="--c:var(--green2)" id="kcash">Cash ₹0</span><span style="--c:var(--online)" id="konl">Online ₹0</span><span style="--c:var(--red)" id="kpend">Pending ₹0</span></div>
+      </div>
+      <div class="trio">
+        <div><div class="lbl">Students pending</div><span class="num red" id="tpend">0</span></div>
+        <div><div class="lbl">Expenses</div><span class="num" id="tout">₹0</span></div>
+        <div><div class="lbl">Net this month</div><span class="num" id="tnet">₹0</span></div>
       </div>
     </div>
-    <div class="card"><div class="m">Money in vs out, last 6 months</div><div class="fig"><svg id="chart" role="img" aria-label="Inflow and outflow by month"></svg></div>
-      <div class="key"><span style="--c:var(--green2)">In (fees + other)</span><span style="--c:var(--red)">Out (expenses)</span></div></div>
+    <div class="panel chartp"><div class="lbl">Money in and out, last 6 months</div><div class="fig"><svg id="chart" role="img" aria-label="Money in and out by month"></svg></div>
+      <div class="key"><span style="--c:var(--green2)">In: fees and other income</span><span style="--c:var(--red)">Out: expenses</span></div></div>
   </section>
-
-  <nav class="tabs" id="tabs"><a href="#fees">Fee register</a><a href="#cashbook">Cash book</a><a href="#students">Students</a><a href="#staff">Staff</a></nav>
 
   <section id="v-fees">
     <div class="tools">
@@ -157,12 +243,12 @@ table.mini{font-size:15px}table.mini:not(.stack) td,.dlg table.stack td{padding:
 
   <section id="v-cashbook" hidden>
     <div class="sum" id="cbSum"></div>
-    <form class="card admin" id="ledForm" style="margin-bottom:14px" hidden>
+    <form class="panel admin" id="ledForm"  hidden>
       <h2>Add an entry</h2>
       <div class="grid2">
         <label>Type<select id="lType"><option value="in">Money in</option><option value="out">Money out (expense)</option></select></label>
         <label>Category<select id="lCat"></select></label>
-        <div class="stu" id="lStuL"><label>Student<select id="lStu"></select></label><button type="button" class="linkb" id="lNewSt">+ New student</button></div>
+        <div class="stu" id="lStuL"><div class="stuh"><span>Student</span><button type="button" class="linkb" id="lNewSt">+ New student</button></div><select id="lStu" aria-label="Student"></select></div>
         <label id="lMonL">Fee for month<input id="lMon" type="month"></label>
         <label>Amount (₹)<input id="lAmt" type="number" min="1" inputmode="numeric" required></label>
         <label>Mode<select id="lMode"><option>Cash</option><option>Online</option></select></label>
@@ -180,7 +266,7 @@ table.mini{font-size:15px}table.mini:not(.stack) td,.dlg table.stack td{padding:
       <button class="b p admin" id="addStTab" hidden>+ Add student</button>
       <input id="sq" type="search" placeholder="Search student" aria-label="Search student">
     </div>
-    <details class="card admin" id="bulkCard" style="margin-bottom:14px" hidden><summary><b>Add many students at once</b></summary>
+    <details class="panel admin" id="bulkCard"  hidden><summary><b>Add many students at once</b></summary>
       <p class="m">One student per line: Name, Batch, Monthly fee, Phone. Fees start from the month shown at the top.</p>
       <textarea id="bulk" placeholder="Aarav Sharma, Morning U-14, 2500, 98xxxxxx01"></textarea>
       <button class="b" type="button" id="bulkAdd" style="margin-top:8px">Add all</button>
@@ -190,7 +276,7 @@ table.mini{font-size:15px}table.mini:not(.stack) td,.dlg table.stack td{padding:
   </section>
 
   <section id="v-staff" hidden>
-    <form class="card admin" id="mForm" style="margin-bottom:14px" hidden>
+    <form class="panel admin" id="mForm"  hidden>
       <h2>Give someone access</h2>
       <p class="m" style="margin-top:0">Add their email here, then send them this page's link. They choose "Create your password" with the same email and confirm it from their inbox.</p>
       <div class="grid2">
@@ -242,12 +328,13 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 const SB_URL='https://rbqvubkqhatgztwffcnh.supabase.co',SB_KEY='sb_publishable_QxcpsQea9i-U36o9ToLsHg_D_mg4cut';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rs=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const rs=n=>{const v=Math.round(+n||0);return(v<0?'−':'')+'₹'+Math.abs(v).toLocaleString('en-IN')};
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const ymNow=today().slice(0,7);
 const addM=(ym,k)=>{let[y,m]=ym.split('-').map(Number);m+=k;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+pad(m)};
 const mName=(ym,short)=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleString('en-IN',{month:short?'short':'long',year:'numeric'})};
+const fd=d=>{if(!d)return'';const[y,m,dd]=String(d).split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const MONTHLY='Monthly fee';
 const CATS={in:['Admission fee',MONTHLY,'Kit sale','Tournament entry','Sponsorship','Other income'],out:['Coach salary','Ground rent','Equipment & balls','Electricity & water','Tournament fees','Maintenance','Staff','Misc expense']};
@@ -266,7 +353,7 @@ function sumUp(s,ps){ps=[...ps].sort((a,b)=>(a.date||'').localeCompare(b.date||'
   return{ps,last:ps[ps.length-1],fee,amt,modes:[...new Set(ps.map(p=>p.mode))].join(' + '),st:!ps.length?'pend':amt<fee?'part':'paid',due:Math.max(fee-amt,0)}}
 const statusOf=(s,m)=>sumUp(s,pays.filter(p=>p.studentId===s.id&&p.month===m));
 const LAB={paid:'Paid',pend:'Pending',part:'Part paid'};
-const badge=r=>`<span class="st ${r.st}">${LAB[r.st]}${r.st==='part'?' · '+rs(r.due)+' due':''}</span>`;
+const badge=r=>`<span class="st ${r.st}">${LAB[r.st]}${r.st==='part'?', '+rs(r.due)+' due':''}</span>`;
 function monthTotals(m){
   const fp=pays.filter(p=>p.month===m),cash=fp.filter(p=>p.mode==='Cash').reduce((a,p)=>a+p.amount,0),onl=fp.filter(p=>p.mode!=='Cash').reduce((a,p)=>a+p.amount,0);
   const rows=students.filter(s=>eligible(s,m)).map(s=>statusOf(s,m));
@@ -313,7 +400,7 @@ async function enter(){
   if(error)return gate('signin','Could not check your access: '+error.message);
   role=data;if(!role)return gate('denied',`You are signed in as ${me}, but this email is not on the staff list. Ask the academy admin to add it on the Staff tab.`);
   admin=role==='admin';$('gate').hidden=true;$('app').hidden=false;
-  $('role').textContent=(admin?'Admin':'View only')+' · '+me;
+  $('role').innerHTML=`<b>${admin?'Admin':'View only'}</b><span>${esc(me)}</span>`;
   for(const f of document.querySelectorAll('.admin'))f.hidden=!admin;
   if(!started){started=true;route();startLive()}
 }
@@ -339,7 +426,7 @@ async function startLive(){
     .on('postgres_changes',{event:'*',schema:'public',table:'fees_payments'},()=>soon('m'))
     .on('postgres_changes',{event:'*',schema:'public',table:'fees_ledger'},()=>soon('m'))
     .on('postgres_changes',{event:'*',schema:'public',table:'fees_members'},()=>soon('t'))
-    .subscribe(s=>{$('live').textContent=s==='SUBSCRIBED'?'Live · updates instantly':s==='CHANNEL_ERROR'||s==='TIMED_OUT'?'Live updates paused, reload to retry':'Connecting…'});
+    .subscribe(s=>{$('live').textContent=s==='SUBSCRIBED'?'Live, updates instantly':s==='CHANNEL_ERROR'||s==='TIMED_OUT'?'Live updates paused, reload to retry':'Connecting…'});
   if(!startLive.f){startLive.f=1;addEventListener('focus',()=>{soon('s');soon('m')})}
 }
 function signedOut(){started=false;for(const o of document.querySelectorAll('.ov.on'))closeOv(o.id);gate('signin','You were signed out, so that change was not saved. Please sign in again and repeat it.')}
@@ -388,7 +475,7 @@ function renderFees(){
   const rows=feeRows();
   $('feeTable').innerHTML=`<table class="stack"><thead><tr><th>Student</th><th>Batch</th><th class="r">Fee</th><th class="r">Received</th><th>Mode</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr>
     <td>${nameBtn(r.s)}${r.s.phone?`<div class="m">${esc(r.s.phone)}</div>`:''}</td><td>${esc(r.s.batch)}</td><td class="r">${rs(r.fee)}</td><td class="r">${r.ps.length?rs(r.amt):'—'}</td>
-    <td>${esc(r.modes)}</td><td style="white-space:nowrap">${r.last?esc(r.last.date):''}${r.ps.length>1?`<div class="m">${r.ps.length} payments</div>`:''}</td><td>${badge(r)}${r.last?.note?`<div class="m">${esc(r.last.note)}</div>`:''}</td>
+    <td>${esc(r.modes)}</td><td style="white-space:nowrap">${r.last?esc(fd(r.last.date)):''}${r.ps.length>1?`<div class="m">${r.ps.length} payments</div>`:''}</td><td>${badge(r)}${r.last?.note?`<div class="m">${esc(r.last.note)}</div>`:''}</td>
     <td class="r">${admin&&r.st!=='paid'?`<button class="b p" data-pay="${esc(r.s.id)}">Record payment</button>`:r.ps.length?`<button class="b" data-pay="${esc(r.s.id)}">Payments</button>`:''}</td></tr>`).join('')||`<tr><td colspan="8" class="empty">No students match.</td></tr>`}</tbody></table>`}
 
 function cbEntries(){
@@ -399,9 +486,9 @@ function cbEntries(){
 function renderCash(){
   const e=cbEntries(),s=(k,m)=>e.filter(x=>!m||x.mode===m).reduce((a,x)=>a+x[k],0);
   const ci=s('in','Cash'),co=s('out','Cash'),oi=s('in','Online'),oo=s('out','Online');
-  $('cbSum').innerHTML=[['Total in',rs(ci+oi),'grn'],['Total out',rs(co+oo),'red'],['Cash in hand (month)',rs(ci-co),''],['Online / bank (month)',rs(oi-oo),'']].map(([a,b,c])=>`<div class="card"><div class="m">${a}</div><div class="num ${c}">${b}</div></div>`).join('');
+  $('cbSum').innerHTML=[['Total in',rs(ci+oi),'grn'],['Total out',rs(co+oo),'red'],['Cash in hand (month)',rs(ci-co),''],['Online / bank (month)',rs(oi-oo),'']].map(([a,b,c])=>`<div><div class="lbl">${a}</div><div class="num ${c}">${b}</div></div>`).join('');
   fillStudentPicker();
-  $('cbTable').innerHTML=e.length?`<table class="stack"><thead><tr><th>Date</th><th>Details</th><th>Category</th><th>Mode</th><th class="r">In</th><th class="r">Out</th>${admin?'<th></th>':''}</tr></thead><tbody>${e.map(x=>`<tr><td style="white-space:nowrap">${esc(x.date)}</td>
+  $('cbTable').innerHTML=e.length?`<table class="stack"><thead><tr><th>Date</th><th>Details</th><th>Category</th><th>Mode</th><th class="r">In</th><th class="r">Out</th>${admin?'<th></th>':''}</tr></thead><tbody>${e.map(x=>`<tr><td style="white-space:nowrap">${esc(fd(x.date))}</td>
     <td>${x.sid&&stu(x.sid)?nameBtn(stu(x.sid)):esc(x.desc)}${x.sub?`<div class="m">${esc(x.sub)}</div>`:''}</td><td>${esc(x.cat)}</td><td>${esc(x.mode)}</td><td class="r grn">${x.in?rs(x.in):''}</td><td class="r red">${x.out?rs(x.out):''}</td>
     ${admin?`<td class="r">${x.fee?`<button class="b" data-pay="${esc(x.sid)}">Payments</button>`:`<button class="b d" data-del="${esc(x.id)}">Delete</button>`}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty card">No money in or out recorded for this month yet.</div>'}
 
@@ -461,8 +548,8 @@ async function openPay(sid,m){if(!stu(sid))return;payCtx={sid,m,ps:null};$('pLis
 async function loadPay(){const c=payCtx;if(!c)return;const{data,error}=await sb.from('fees_payments').select('*').eq('student_id',c.sid).eq('month',c.m);
   if(payCtx!==c)return;if(error){$('pList').innerHTML='<p class="m">Could not load payments.</p>';return}c.ps=data.map(mapP);fillPay()}
 function fillPay(){const c=payCtx,s=stu(c.sid);if(!s)return;const r=sumUp(s,c.ps||[]);
-  $('dTitle').textContent=`${s.name} · ${mName(c.m)}`;$('dSub').innerHTML=`Fee ${rs(r.fee)} · received ${rs(r.amt)} · ${badge(r)}`;
-  $('pList').innerHTML=!c.ps?'<p class="m">Loading…</p>':r.ps.length?`<table class="mini">${r.ps.map(p=>`<tr><td style="white-space:nowrap">${esc(p.date)}</td><td>${esc(p.mode)}${p.note?`<div class="m">${esc(p.note)}</div>`:''}</td><td class="r">${rs(p.amount)}</td>${admin?`<td class="r"><button type="button" class="b d" data-pdel="${esc(p.id)}">Delete</button></td>`:''}</tr>`).join('')}</table>`:'<p class="m">No payment recorded for this month yet.</p>';
+  $('dTitle').textContent=s.name;$('dSub').innerHTML=`${esc(mName(c.m))} fee ${rs(r.fee)}, received ${rs(r.amt)} ${badge(r)}`;
+  $('pList').innerHTML=!c.ps?'<p class="m">Loading…</p>':r.ps.length?`<table class="mini">${r.ps.map(p=>`<tr><td style="white-space:nowrap">${esc(fd(p.date))}</td><td>${esc(p.mode)}${p.note?`<div class="m">${esc(p.note)}</div>`:''}</td><td class="r">${rs(p.amount)}</td>${admin?`<td class="r"><button type="button" class="b d" data-pdel="${esc(p.id)}">Delete</button></td>`:''}</tr>`).join('')}</table>`:'<p class="m">No payment recorded for this month yet.</p>';
   const show=admin;$('pAdd').hidden=!show;$('pSave').hidden=!show;
   if(show&&c.ps&&!c.filled){c.filled=1;$('pAddT').textContent=r.ps.length?'Add another payment':'Record a payment';$('pAmt').value=r.due||r.fee;$('pDate').value=today();$('pNote').value='';setMode('Cash')}}
 function setMode(m){payMode=m;for(const b of $('pMode').children)b.classList.toggle('on',b.dataset.v===m)}
@@ -485,12 +572,12 @@ async function loadRec(){const sid=recId,s=stu(sid);if(!s)return;
   const paidFees=ps.reduce((x,p)=>x+p.amount,0),otherIn=other.filter(l=>l.type==='in').reduce((x,l)=>x+l.amount,0);
   const due=rows.filter(r=>ms.includes(r.m)&&r.st!=='paid'),dueAmt=due.reduce((x,r)=>x+r.due,0);
   $('rName').textContent=s.name;
-  $('rMeta').textContent=[s.batch,s.phone,rs(s.fee)+' a month','since '+mName(s.start),s.end?'left '+mName(s.end):''].filter(Boolean).join(' · ');
+  $('rMeta').innerHTML=[s.batch,s.phone,rs(s.fee)+' a month','Since '+mName(s.start),s.end?'Left '+mName(s.end):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   $('rSum').innerHTML=[['Monthly fees paid',rs(paidFees),'grn',''],['Other payments',rs(otherIn),'',''],['Pending',rs(dueAmt),dueAmt?'red':'grn',due.length?`${due.length} month${due.length>1?'s':''} not fully paid`:'All months paid']]
-    .map(([k,v,c,sub])=>`<div class="card"><div class="m">${k}</div><div class="num ${c}">${v}</div>${sub?`<div class="m">${sub}</div>`:''}</div>`).join('');
-  $('rMonths').innerHTML=rows.length?`<table class="stack mini"><thead><tr><th>Month</th><th class="r">Fee</th><th class="r">Received</th><th>Mode</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td style="white-space:nowrap"><b>${esc(mName(r.m))}</b></td><td class="r">${rs(r.fee)}</td><td class="r">${r.ps.length?rs(r.amt):'—'}</td><td>${esc(r.modes)}${r.last?`<div class="m">${esc(r.last.date)}</div>`:''}</td><td>${badge(r)}</td>
+    .map(([k,v,c,sub])=>`<div><div class="lbl">${k}</div><div class="num ${c}">${v}</div>${sub?`<div class="m">${sub}</div>`:''}</div>`).join('');
+  $('rMonths').innerHTML=rows.length?`<table class="stack mini"><thead><tr><th>Month</th><th class="r">Fee</th><th class="r">Received</th><th>Mode</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td style="white-space:nowrap"><b>${esc(mName(r.m))}</b></td><td class="r">${rs(r.fee)}</td><td class="r">${r.ps.length?rs(r.amt):'—'}</td><td>${esc(r.modes)}${r.last?`<div class="m">${esc(fd(r.last.date))}</div>`:''}</td><td>${badge(r)}</td>
     <td class="r">${admin&&r.st!=='paid'?`<button class="b p" data-pay="${esc(s.id)}" data-m="${esc(r.m)}">Record</button>`:r.ps.length?`<button class="b" data-pay="${esc(s.id)}" data-m="${esc(r.m)}">Payments</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="m">Fees start in '+esc(mName(s.start))+'.</p>';
-  $('rOther').innerHTML=other.length?`<table class="mini">${other.map(l=>`<tr><td style="white-space:nowrap">${esc(l.date)}</td><td>${esc(l.cat)}${l.note?`<div class="m">${esc(l.note)}</div>`:''}</td><td>${esc(l.mode)}</td><td class="r ${l.type==='in'?'grn':'red'}">${rs(l.amount)}</td></tr>`).join('')}</table>`:'<p class="m">No admission fee or other payments recorded.</p>';
+  $('rOther').innerHTML=other.length?`<table class="mini">${other.map(l=>`<tr><td style="white-space:nowrap">${esc(fd(l.date))}</td><td>${esc(l.cat)}${l.note?`<div class="m">${esc(l.note)}</div>`:''}</td><td>${esc(l.mode)}</td><td class="r ${l.type==='in'?'grn':'red'}">${rs(l.amount)}</td></tr>`).join('')}</table>`:'<p class="m">No admission fee or other payments recorded.</p>';
   $('rPay').dataset.m=(due[due.length-1]?.m)||ymNow;$('rPay').textContent=due.length?'Record payment for '+mName(due[due.length-1].m):'Record payment';}
 $('rEdit').onclick=()=>recId&&openSt(recId);
 $('rPay').onclick=()=>recId&&openPay(recId,$('rPay').dataset.m||ymNow);
@@ -498,7 +585,7 @@ $('rPay').onclick=()=>recId&&openPay(recId,$('rPay').dataset.m||ymNow);
 /* ---------- cash book entry ---------- */
 function fillStudentPicker(){const cur=$('lStu').value;
   const act=students.filter(s=>!s.end||s.end>=ymNow).sort((a,b)=>a.name.localeCompare(b.name));
-  $('lStu').innerHTML='<option value="">Choose a student…</option>'+act.map(s=>`<option value="${esc(s.id)}"${s.id===cur?' selected':''}>${esc(s.name)}${s.batch?' · '+esc(s.batch):''}</option>`).join('')}
+  $('lStu').innerHTML='<option value="">Choose a student…</option>'+act.map(s=>`<option value="${esc(s.id)}"${s.id===cur?' selected':''}>${esc(s.name)}${s.batch?' ('+esc(s.batch)+')':''}</option>`).join('')}
 function fillCats(){$('lCat').innerHTML=CATS[$('lType').value].map(c=>`<option>${esc(c)}</option>`).join('');ledUi()}
 function ledUi(){const t=$('lType').value,c=$('lCat').value,mon=c===MONTHLY;
   $('lStuL').hidden=t!=='in';$('lStu').required=NEEDS_STUDENT.includes(c);$('lMonL').hidden=!mon;$('lMon').required=mon;
@@ -511,7 +598,7 @@ async function ledHint(){const h=$('lHint'),sid=$('lStu').value,s=stu(sid),c=$('
   const m=$('lMon').value;if(!m){h.hidden=true;return}
   const{data}=await sb.from('fees_payments').select('*').eq('student_id',sid).eq('month',m);if(seq!==hintSeq)return;
   const r=sumUp(s,(data||[]).map(mapP));h.hidden=false;
-  h.innerHTML=`${esc(s.name)} · ${esc(mName(m))}: fee ${rs(r.fee)}, received ${rs(r.amt)} ${badge(r)}`+(m<s.start?' <b>Before this student\'s start month.</b>':'');
+  h.innerHTML=`${esc(s.name)}, ${esc(mName(m))}: fee ${rs(r.fee)}, received ${rs(r.amt)} ${badge(r)}`+(m<s.start?' <b>Before this student\'s start month.</b>':'');
   if($('lAmt').dataset.auto!=='0')$('lAmt').value=r.due||'';$('lAmt').dataset.auto='1'}
 $('lType').onchange=fillCats;$('lCat').onchange=ledUi;$('lStu').onchange=ledHint;$('lMon').onchange=ledHint;
 $('lAmt').oninput=()=>{$('lAmt').dataset.auto='0'};
