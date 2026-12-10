@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oxygen Cricket Academy fees</title>
+<meta name="description" content="Live fees register and cash book for Oxygen Cricket Academy. Staff sign in to see which students have paid and which are pending.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a club treasurer's working tool, clear and quick, no ornament
+   IDEA: the ground's scoreboard, collected runs against the target for the month
+   PICTURE: the big collected-vs-expected scoreboard with cash/online split, then the register
+   COLOUR and TYPE: pitch green band, white panels, leather red for pending; Barlow Condensed scoreboard figures, Barlow text
+   LAYOUT: green header with month switcher, scoreboard + 6-month trend, then tabs: Fees, Cash book, Students */
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f1,#101512);--panel:light-dark(#fff,#18201b);--ink:light-dark(#17201a,#e8ede9);--mute:light-dark(#5d6a61,#9aa89e);--line:light-dark(#dfe3dd,#2a352e);--green:#0f4a33;--green2:light-dark(#1d7a52,#3fbf85);--red:light-dark(#b8232b,#ff6b6b);--amber:light-dark(#9a6400,#f0b545);--online:light-dark(#2456a6,#7aa7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--green);color:#fff;padding-bottom:84px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(30px,4.4vw,46px);line-height:1.05;text-wrap:balance}
+.sub{color:#cfe3d6;margin:4px 0 0}
+.month{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:12px;padding:4px}
+.month b{font:700 22px "Barlow Condensed";min-width:9ch;text-align:center;white-space:nowrap}
+.month button{background:none;border:0;color:#fff;width:44px;height:44px;border-radius:9px;font-size:22px;cursor:pointer}.month button:hover{background:rgba(255,255,255,.15)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#7be3a8;animation:p 2s infinite}@keyframes p{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.board{margin-top:-64px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.big{font-size:clamp(44px,7vw,72px);line-height:1;font-weight:700;white-space:nowrap}
+.of{color:var(--mute);font-size:18px}
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:light-dark(#fbe3e3,#3a1f22);margin:16px 0 10px}
+.bar i{display:block;height:100%}.cash{background:var(--green2)}.onl{background:var(--online)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.tile{border-top:1px solid var(--line);padding-top:10px}.tile small{display:block;color:var(--mute);font-size:14px}
+.num{font-size:28px;font-weight:700;white-space:nowrap}.red{color:var(--red)}.grn{color:var(--green2)}
+.fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+h2{font-size:26px;margin:0 0 4px;line-height:1.1}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:8px 0 16px;overflow-x:auto}
+.tabs a{padding:12px 16px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--ink);border-color:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px}
+textarea{width:100%;min-height:110px}
+button.b{font:600 15px Barlow;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+button.p{background:var(--green);color:#fff;border-color:var(--green)}button.d{color:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--online);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--mute);font:600 15px Barlow;min-height:42px;padding:0 14px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--panel)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600;background:light-dark(#f7f8f5,#1c241f)}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.st.paid{background:light-dark(#dff3e8,#183a2a);color:var(--green2)}.st.pend{background:light-dark(#fbe3e3,#3a1f22);color:var(--red)}.st.part{background:light-dark(#fbf0d9,#3a2f16);color:var(--amber)}
+.m{font-size:13px;color:var(--mute)}.empty{padding:28px;text-align:center;color:var(--mute)}
+.ro{font-size:14px;color:var(--mute);margin-left:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;padding:16px;z-index:9}.ov.on{display:grid}
+.dlg{background:var(--panel);border-radius:16px;padding:22px;width:min(440px,100%);display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;display:none;z-index:10}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.scroll{overflow-x:auto}
+@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tiles{grid-template-columns:1fr 1fr}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<style>
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--green)}
+.gate .dlg{width:min(420px,100%)}
+.gate h1{color:var(--ink);font-size:34px}
+.gate .msg{font-size:15px;padding:10px 12px;border-radius:10px;background:light-dark(#fbe3e3,#3a1f22);color:var(--red)}
+.gate .msg.ok{background:light-dark(#dff3e8,#183a2a);color:var(--green2)}
+.linkb{background:none;border:0;color:var(--online);font:inherit;font-size:15px;cursor:pointer;padding:8px 0;min-height:44px;text-align:left}
+.out{background:rgba(255,255,255,.12);border:0;color:#fff;font:600 14px Barlow;border-radius:99px;padding:4px 12px;cursor:pointer;min-height:32px}
+[hidden]{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div class="gate" id="gate">
+  <form class="dlg" id="authForm">
+    <h1>Oxygen Cricket Academy · Fees</h1>
+    <p class="m" id="aIntro" style="margin:0">Sign in with the email the admin added to the staff list.</p>
+    <div class="msg" id="aMsg" hidden></div>
+    <div id="aFields">
+      <label>Email<input id="aEmail" type="email" autocomplete="email" required></label>
+      <label style="margin-top:10px" id="aPassL">Password<input id="aPass" type="password" autocomplete="current-password" minlength="8" required></label>
+    </div>
+    <button class="b p" id="aGo">Sign in</button>
+    <button type="button" class="linkb" id="aSwitch">New here? Create your password</button>
+    <button type="button" class="linkb" id="aForgot">Forgot password?</button>
+    <button type="button" class="b" id="aOut" hidden>Sign out</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header class="band"><div class="wrap top">
+  <div><h1>Oxygen Cricket Academy · Fees</h1><p class="sub"><span class="chip"><span class="dot"></span><span id="live">Connecting…</span></span> <span class="chip" id="role"></span> <button class="out" id="signOut">Sign out</button></p></div>
+  <div class="month"><button id="prev" aria-label="Previous month">‹</button><b id="mlabel"></b><button id="next" aria-label="Next month">›</button></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="board">
+    <div class="card">
+      <div class="m">Fees collected this month</div>
+      <div><span class="big" id="col">₹0</span> <span class="of" id="exp">of ₹0 expected</span></div>
+      <div class="bar" aria-hidden="true"><i class="cash" id="bcash"></i><i class="onl" id="bonl"></i></div>
+      <div class="key"><span style="--c:var(--green2)" id="kcash">Cash ₹0</span><span style="--c:var(--online)" id="konl">Online ₹0</span><span style="--c:var(--red)" id="kpend">Pending ₹0</span></div>
+      <div class="tiles">
+        <div class="tile"><small>Students pending</small><span class="num red" id="tpend">0</span></div>
+        <div class="tile"><small>Expenses (out)</small><span class="num" id="tout">₹0</span></div>
+        <div class="tile"><small>Net this month</small><span class="num" id="tnet">₹0</span></div>
+      </div>
+    </div>
+    <div class="card"><div class="m">Money in vs out, last 6 months</div><div class="fig"><svg id="chart" role="img" aria-label="Inflow and outflow by month"></svg></div>
+      <div class="key"><span style="--c:var(--green2)">In (fees + other)</span><span style="--c:var(--red)">Out (expenses)</span></div></div>
+  </section>
+
+  <nav class="tabs" id="tabs"><a href="#fees">Fee register</a><a href="#cashbook">Cash book</a><a href="#students">Students</a><a href="#staff">Staff</a></nav>
+
+  <section id="v-fees">
+    <div class="tools">
+      <div class="seg" id="fstat"><button data-f="all" class="on">All</button><button data-f="pend">Pending</button><button data-f="paid">Paid</button></div>
+      <input id="q" type="search" placeholder="Search student" aria-label="Search student">
+      <select id="fbatch" aria-label="Batch"><option value="">All batches</option></select>
+      <button class="b" id="copyPend">Copy pending list</button>
+      <button class="b" id="csv">Download CSV</button>
+    </div>
+    <div id="feeTable"></div>
+  </section>
+
+  <section id="v-cashbook" hidden>
+    <div class="sum" id="cbSum"></div>
+    <form class="card admin" id="ledForm" style="margin-bottom:14px" hidden>
+      <h2>Add an entry</h2>
+      <div class="grid2">
+        <label>Type<select id="lType"><option value="out">Money out (expense)</option><option value="in">Money in (other)</option></select></label>
+        <label>Category<select id="lCat"></select></label>
+        <label>Amount (₹)<input id="lAmt" type="number" min="1" inputmode="numeric" required></label>
+        <label>Mode<select id="lMode"><option>Cash</option><option>Online</option></select></label>
+        <label>Date<input id="lDate" type="date" required></label>
+        <label>Note<input id="lNote" placeholder="e.g. March ground rent"></label>
+        <button class="b p">Add entry</button>
+      </div>
+    </form>
+    <div id="cbTable"></div>
+  </section>
+
+  <section id="v-students" hidden>
+    <form class="card admin" id="stForm" style="margin-bottom:14px" hidden>
+      <h2 id="stTitle">Add a student</h2>
+      <div class="grid2">
+        <label>Name<input id="sName" required></label>
+        <label>Batch<input id="sBatch" list="batches" placeholder="e.g. Morning U-14"></label>
+        <label>Phone<input id="sPhone" inputmode="tel"></label>
+        <label>Monthly fee (₹)<input id="sFee" type="number" min="0" inputmode="numeric" required></label>
+        <label>Fees start from<input id="sStart" type="month" required></label>
+        <div class="row" style="justify-content:flex-start"><button class="b p" id="sSave">Add student</button><button class="b" type="button" id="sCancel" hidden>Cancel</button></div>
+      </div>
+      <details style="margin-top:14px"><summary>Add many at once</summary>
+        <p class="m">One student per line: Name, Batch, Monthly fee, Phone. Fees start from the month shown at the top.</p>
+        <textarea id="bulk" placeholder="Aarav Sharma, Morning U-14, 2500, 98xxxxxx01"></textarea>
+        <button class="b" type="button" id="bulkAdd" style="margin-top:8px">Add all</button>
+      </details>
+    </form>
+    <datalist id="batches"></datalist>
+    <div id="stTable"></div>
+  </section>
+
+  <section id="v-staff" hidden>
+    <form class="card admin" id="mForm" style="margin-bottom:14px" hidden>
+      <h2>Give someone access</h2>
+      <p class="m" style="margin-top:0">Add their email here, then send them this page's link. They choose "Create your password" with the same email and confirm it from their inbox.</p>
+      <div class="grid2">
+        <label>Email<input id="mEmail" type="email" required></label>
+        <label>Access<select id="mRole"><option value="viewer">View only</option><option value="admin">Admin (can update fees)</option></select></label>
+        <button class="b p">Add to staff</button>
+      </div>
+    </form>
+    <div id="mTable"></div>
+  </section>
+</div></main>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dTitle"><form class="dlg" id="payForm">
+  <h2 id="dTitle">Record payment</h2><div class="m" id="dSub"></div>
+  <label>Amount received (₹)<input id="pAmt" type="number" min="1" inputmode="numeric" required></label>
+  <div><div class="m" style="margin-bottom:4px">Mode</div><div class="seg" id="pMode"><button type="button" data-v="Cash" class="on">Cash</button><button type="button" data-v="Online">Online</button></div></div>
+  <label>Date received<input id="pDate" type="date" required></label>
+  <label>Note / reference<input id="pNote" placeholder="UPI ref, receipt no."></label>
+  <div class="row"><button class="b d" type="button" id="pDel" hidden>Mark not paid</button><button class="b" type="button" id="pCancel">Cancel</button><button class="b p">Save</button></div>
+</form></div>
+<div class="toast" id="toast"></div>
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+// Supabase project "oxygen-sports-park". The publishable key is meant to be public: access is enforced by row level security.
+const SB_URL='https://mnvmxgajkkojwbiqijlf.supabase.co',SB_KEY='sb_publishable_PQ53BHINvCiGYnxcEhxMdg_RFnTYEMo';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ymNow=today().slice(0,7);
+const addM=(ym,k)=>{let[y,m]=ym.split('-').map(Number);m+=k;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+pad(m)};
+const mName=(ym,short)=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleString('en-IN',{month:short?'short':'long',year:short?undefined:'numeric'})};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const CATS={out:['Coach salary','Ground rent','Equipment & balls','Electricity & water','Tournament fees','Maintenance','Staff','Misc expense'],in:['Admission fee','Kit sale','Tournament entry','Sponsorship','Other income']};
+const pageUrl=location.origin+location.pathname;
+
+let sb=null,me='',role=null,admin=false,month=ymNow,view='fees',fstat='all';
+let students=[],pays=[],ledger=[],members=[],loadedS=false,started=false;
+let editing=null,payStudent=null,payMode='Cash',authMode='signin';
+
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+const eligible=(s,m)=>s.start<=m&&(!s.end||m<=s.end);
+const payOf=(sid,m)=>pays.find(p=>p.studentId===sid&&p.month===m);
+function statusOf(s,m){const p=payOf(s.id,m),fee=+(p?.fee||s.fee)||0,amt=+(p?.amount)||0;return{p,fee,amt,st:!p?'pend':amt<fee?'part':'paid',due:Math.max(fee-amt,0)}}
+function monthTotals(m){
+  const fp=pays.filter(p=>p.month===m),cash=fp.filter(p=>p.mode==='Cash').reduce((a,p)=>a+p.amount,0),onl=fp.filter(p=>p.mode!=='Cash').reduce((a,p)=>a+p.amount,0);
+  const rows=students.filter(s=>eligible(s,m)).map(s=>statusOf(s,m));
+  const expct=rows.reduce((a,r)=>a+r.fee,0),pend=rows.filter(r=>r.st!=='paid'),pendAmt=pend.reduce((a,r)=>a+r.due,0);
+  const lm=ledger.filter(l=>l.month===m),oin=lm.filter(l=>l.type==='in').reduce((a,l)=>a+l.amount,0),out=lm.filter(l=>l.type==='out').reduce((a,l)=>a+l.amount,0);
+  return{cash,onl,col:cash+onl,expct,pendN:pend.length,pendAmt,oin,out}}
+
+/* ---------- sign-in ---------- */
+function gate(mode,msg,ok){
+  authMode=mode;$('gate').hidden=false;$('app').hidden=true;
+  const m=$('aMsg');m.hidden=!msg;m.textContent=msg||'';m.className='msg'+(ok?' ok':'');
+  const t={signin:['Sign in','Sign in with the email the admin added to the staff list.'],signup:['Create password','Use the email the admin added. We will send a confirmation link to it.'],forgot:['Send reset link','Enter your email and we will send a link to set a new password.'],reset:['Save new password','Choose a new password for '+me+'.'],denied:['','']}[mode];
+  $('aGo').textContent=t[0];$('aIntro').textContent=t[1];
+  $('aGo').hidden=$('aFields').hidden=mode==='denied';$('aOut').hidden=mode!=='denied';
+  $('aEmail').parentElement.hidden=mode==='reset';$('aEmail').required=mode!=='reset';
+  $('aPassL').hidden=mode==='forgot';$('aPass').required=mode!=='forgot';
+  $('aPass').autocomplete=mode==='signin'?'current-password':'new-password';
+  $('aSwitch').hidden=!['signin','signup','forgot'].includes(mode);$('aSwitch').textContent=mode==='signin'?'New here? Create your password':'Back to sign in';
+  $('aForgot').hidden=mode!=='signin';
+}
+$('aSwitch').onclick=()=>gate(authMode==='signin'?'signup':'signin');
+$('aForgot').onclick=()=>gate('forgot');
+$('aOut').onclick=$('signOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('authForm').onsubmit=async e=>{e.preventDefault();if(!sb)return;
+  const email=$('aEmail').value.trim().toLowerCase(),password=$('aPass').value;$('aGo').disabled=true;
+  try{
+    if(authMode==='signin'){const{error}=await sb.auth.signInWithPassword({email,password});if(error)gate('signin',error.message==='Email not confirmed'?'Please confirm your email first: open the link we sent to your inbox.':'Wrong email or password.')}
+    else if(authMode==='signup'){const{data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:pageUrl}});
+      if(error)gate('signup',error.message);else if(data.user&&!data.user.identities?.length)gate('signin','This email already has a password. Sign in, or use "Forgot password?".');else gate('signin','Check your inbox for a confirmation email, open the link, then sign in here.',1)}
+    else if(authMode==='forgot'){const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:pageUrl});gate('signin',error?error.message:'If that email has an account, a reset link is on its way.',!error)}
+    else if(authMode==='reset'){const{error}=await sb.auth.updateUser({password});if(error)gate('reset',error.message);else{toast('Password updated');history.replaceState(null,'',pageUrl);enter()}}
+  }finally{$('aGo').disabled=false}};
+
+async function enter(){
+  if(authMode==='reset')return;
+  const{data:{session}}=await sb.auth.getSession();if(!session)return gate('signin');
+  me=session.user.email||'';const{data,error}=await sb.rpc('fees_role');
+  if(error)return gate('signin','Could not check your access: '+error.message);
+  role=data;if(!role)return gate('denied',`You are signed in as ${me}, but this email is not on the staff list. Ask the academy admin to add it on the Staff tab.`);
+  admin=role==='admin';$('gate').hidden=true;$('app').hidden=false;
+  $('role').textContent=(admin?'Admin':'View only')+' · '+me;
+  for(const f of document.querySelectorAll('.admin'))f.hidden=!admin;
+  if(!started){started=true;resetSt();route();startLive()}
+}
+
+/* ---------- data ---------- */
+const mapS=r=>({id:r.id,name:r.name,batch:r.batch,phone:r.phone,fee:+r.fee,start:r.start_month,end:r.end_month,sample:r.sample});
+const mapP=r=>({id:r.id,studentId:r.student_id,month:r.month,amount:+r.amount,fee:+r.fee,mode:r.mode,date:r.paid_on,note:r.note});
+const mapL=r=>({id:r.id,type:r.type,cat:r.cat,amount:+r.amount,mode:r.mode,date:r.entry_date,month:r.month,note:r.note});
+async function loadStudents(){const{data,error}=await sb.from('fees_students').select('*').order('name');if(error)throw error;students=data.map(mapS);loadedS=true}
+async function loadMonth(){const from=addM(month,-5),to=month;
+  const[a,b]=await Promise.all([sb.from('fees_payments').select('*').gte('month',from).lte('month',to),sb.from('fees_ledger').select('*').gte('month',from).lte('month',to)]);
+  if(a.error)throw a.error;if(b.error)throw b.error;pays=a.data.map(mapP);ledger=b.data.map(mapL)}
+async function loadMembers(){const{data,error}=await sb.from('fees_members').select('*').order('email');if(error)throw error;members=data}
+async function refresh(which){try{await Promise.all([which.s&&loadStudents(),which.m&&loadMonth(),which.t&&loadMembers()].filter(Boolean));render()}catch(e){console.error(e);$('live').textContent='Could not load data'}}
+let pend={},pt=0;function soon(k){pend[k]=1;clearTimeout(pt);pt=setTimeout(()=>{const w=pend;pend={};refresh(w)},250)}
+async function startLive(){
+  const timer=setTimeout(()=>{if(!loadedS)$('live').textContent='Still loading… check your internet'},10000);
+  await refresh({s:1,m:1,t:1});clearTimeout(timer);
+  sb.channel('fees-live')
+    .on('postgres_changes',{event:'*',schema:'public',table:'fees_students'},()=>soon('s'))
+    .on('postgres_changes',{event:'*',schema:'public',table:'fees_payments'},()=>soon('m'))
+    .on('postgres_changes',{event:'*',schema:'public',table:'fees_ledger'},()=>soon('m'))
+    .on('postgres_changes',{event:'*',schema:'public',table:'fees_members'},()=>soon('t'))
+    .subscribe(s=>{$('live').textContent=s==='SUBSCRIBED'?'Live · updates instantly':s==='CHANNEL_ERROR'||s==='TIMED_OUT'?'Live updates paused, reload to retry':'Connecting…'});
+  addEventListener('focus',()=>soon('s')||soon('m'));
+}
+async function write(q,ok,which){const{error}=await q;if(error){console.error(error);toast(/row-level|permission/i.test(error.message)?'Not saved: only admins can make changes':'Not saved: '+error.message);return false}
+  if(ok)toast(ok);await refresh(which||{s:1,m:1});return true}
+
+/* ---------- render ---------- */
+function renderBoard(){
+  const t=monthTotals(month);$('mlabel').textContent=mName(month);
+  $('col').textContent=rs(t.col);$('exp').textContent='of '+rs(t.expct)+' expected';
+  const base=Math.max(t.expct,t.col,1);$('bcash').style.width=(t.cash/base*100)+'%';$('bonl').style.width=(t.onl/base*100)+'%';
+  $('kcash').textContent='Cash '+rs(t.cash);$('konl').textContent='Online '+rs(t.onl);$('kpend').textContent='Pending '+rs(t.pendAmt);
+  $('tpend').textContent=t.pendN;$('tout').textContent=rs(t.out);const net=t.col+t.oin-t.out;$('tnet').textContent=(net<0?'−':'')+rs(Math.abs(net));$('tnet').className='num '+(net<0?'red':'grn');
+  drawChart()}
+const svg=$('chart');
+function drawChart(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const ms=[...Array(6)].map((_,i)=>addM(month,i-5)),d=ms.map(m=>{const t=monthTotals(m);return{m,i:t.col+t.oin,o:t.out}});
+  const mx=Math.max(1,...d.map(x=>Math.max(x.i,x.o))),L=W<520?8:52,B=26,T=10,cw=(W-L-8)/6,bw=Math.min(22,cw/3);
+  const y=v=>T+(H-T-B)*(1-v/mx);let g='';
+  if(W>=520)for(let k=0;k<=3;k++){const v=mx*k/3,yy=y(v);g+=`<line x1="${L}" x2="${W-8}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v>=1000?Math.round(v/1000)+'k':Math.round(v)}</text>`}
+  d.forEach((x,k)=>{const cx=L+cw*k+cw/2;
+    g+=`<rect x="${cx-bw-1}" y="${y(x.i)}" width="${bw}" height="${H-B-y(x.i)}" rx="3" fill="var(--green2)"><title>${esc(mName(x.m))}: in ${esc(rs(x.i))}</title></rect>`;
+    g+=`<rect x="${cx+1}" y="${y(x.o)}" width="${bw}" height="${H-B-y(x.o)}" rx="3" fill="var(--red)"><title>${esc(mName(x.m))}: out ${esc(rs(x.o))}</title></rect>`;
+    g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="currentColor" ${x.m===month?'font-weight="700"':'opacity=".65"'}>${esc(mName(x.m,1))}</text>`});
+  svg.innerHTML=g}
+const ro=new ResizeObserver(drawChart);ro.observe(svg);
+
+function feeRows(){
+  const q=$('q').value.trim().toLowerCase(),b=$('fbatch').value;
+  return students.filter(s=>eligible(s,month)).map(s=>({s,...statusOf(s,month)}))
+    .filter(r=>(fstat==='all'||(fstat==='paid'?r.st==='paid':r.st!=='paid'))&&(!b||r.s.batch===b)&&(!q||r.s.name.toLowerCase().includes(q)||(r.s.phone||'').includes(q)))
+    .sort((a,b)=>(a.st==='paid')-(b.st==='paid')||a.s.name.localeCompare(b.s.name))}
+function renderFees(){
+  const bs=[...new Set(students.map(s=>s.batch).filter(Boolean))].sort(),cur=$('fbatch').value;
+  $('fbatch').innerHTML='<option value="">All batches</option>'+bs.map(b=>`<option${b===cur?' selected':''}>${esc(b)}</option>`).join('');
+  $('batches').innerHTML=bs.map(b=>`<option value="${esc(b)}">`).join('');
+  if(!loadedS){$('feeTable').innerHTML='<div class="empty card">Loading students…</div>';return}
+  if(!students.length){$('feeTable').innerHTML=`<div class="empty card">No students yet. ${admin?'Add them on the <a href="#students">Students</a> tab, one by one or many at once.':'The admin has not added any students.'}</div>`;return}
+  const rows=feeRows(),lab={paid:'Paid',pend:'Pending',part:'Part paid'};
+  $('feeTable').innerHTML=`<table class="stack"><thead><tr><th>Student</th><th>Batch</th><th class="r">Fee</th><th class="r">Received</th><th>Mode</th><th>Date</th><th>Status</th>${admin?'<th></th>':''}</tr></thead><tbody>${rows.map(r=>`<tr>
+    <td><b>${esc(r.s.name)}</b>${r.s.phone?`<div class="m">${esc(r.s.phone)}</div>`:''}</td><td>${esc(r.s.batch)}</td><td class="r">${rs(r.fee)}</td><td class="r">${r.p?rs(r.amt):'—'}</td>
+    <td>${r.p?esc(r.p.mode):''}</td><td>${r.p?esc(r.p.date):''}</td><td><span class="st ${r.st}">${lab[r.st]}${r.st==='part'?' · '+rs(r.due)+' due':''}</span>${r.p?.note?`<div class="m">${esc(r.p.note)}</div>`:''}</td>
+    ${admin?`<td class="r"><button class="b ${r.p?'':'p'}" data-pay="${esc(r.s.id)}">${r.p?'Edit':'Record payment'}</button></td>`:''}</tr>`).join('')||`<tr><td colspan="8" class="empty">No students match.</td></tr>`}</tbody></table>`}
+
+function cbEntries(){
+  const sn=Object.fromEntries(students.map(s=>[s.id,s.name]));
+  return[...pays.filter(p=>p.month===month).map(p=>({id:p.id,fee:1,date:p.date,desc:'Fee · '+(sn[p.studentId]||'Former student'),cat:'Monthly fee',mode:p.mode,in:p.amount,out:0})),
+    ...ledger.filter(l=>l.month===month).map(l=>({id:l.id,date:l.date,desc:l.note||l.cat,cat:l.cat,mode:l.mode,in:l.type==='in'?l.amount:0,out:l.type==='out'?l.amount:0}))]
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+function renderCash(){
+  const e=cbEntries(),s=(k,m)=>e.filter(x=>!m||x.mode===m).reduce((a,x)=>a+x[k],0);
+  const ci=s('in','Cash'),co=s('out','Cash'),oi=s('in','Online'),oo=s('out','Online');
+  $('cbSum').innerHTML=[['Total in',rs(ci+oi),'grn'],['Total out',rs(co+oo),'red'],['Cash in hand (month)',rs(ci-co),''],['Online / bank (month)',rs(oi-oo),'']].map(([a,b,c])=>`<div class="card"><div class="m">${a}</div><div class="num ${c}">${b}</div></div>`).join('');
+  $('cbTable').innerHTML=e.length?`<table class="stack"><thead><tr><th>Date</th><th>Details</th><th>Category</th><th>Mode</th><th class="r">In</th><th class="r">Out</th>${admin?'<th></th>':''}</tr></thead><tbody>${e.map(x=>`<tr><td style="white-space:nowrap">${esc(x.date)}</td><td>${esc(x.desc)}</td><td>${esc(x.cat)}</td><td>${esc(x.mode)}</td><td class="r grn">${x.in?rs(x.in):''}</td><td class="r red">${x.out?rs(x.out):''}</td>${admin?`<td class="r">${x.fee?'':`<button class="b d" data-del="${esc(x.id)}">Delete</button>`}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty card">No money in or out recorded for this month yet.</div>'}
+
+function renderStudents(){
+  if(!students.length){$('stTable').innerHTML='<div class="empty card">No students yet.</div>';return}
+  const l=[...students].sort((a,b)=>(!!a.end-!!b.end)||a.name.localeCompare(b.name));
+  $('stTable').innerHTML=`<table class="stack"><thead><tr><th>Name</th><th>Batch</th><th>Phone</th><th class="r">Monthly fee</th><th>Since</th><th>Status</th>${admin?'<th></th>':''}</tr></thead><tbody>${l.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.batch)}</td><td>${esc(s.phone)}</td><td class="r">${rs(s.fee)}</td><td>${esc(mName(s.start,1))}</td><td>${s.end?`<span class="st pend">Left ${esc(mName(s.end,1))}</span>`:'<span class="st paid">Active</span>'}</td>${admin?`<td class="r"><button class="b" data-edit="${esc(s.id)}">Edit</button> <button class="b ${s.end?'':'d'}" data-left="${esc(s.id)}">${s.end?'Re-join':'Mark left'}</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+
+function renderStaff(){
+  $('mTable').innerHTML=`<table class="stack"><thead><tr><th>Email</th><th>Access</th><th>Added</th>${admin?'<th></th>':''}</tr></thead><tbody>${members.map(m=>`<tr><td><b>${esc(m.email)}</b>${m.email===me?' <span class="m">(you)</span>':''}</td>
+    <td>${admin&&m.email!==me?`<select data-role="${esc(m.email)}" aria-label="Access for ${esc(m.email)}"><option value="viewer"${m.role==='viewer'?' selected':''}>View only</option><option value="admin"${m.role==='admin'?' selected':''}>Admin</option></select>`:(m.role==='admin'?'Admin':'View only')}</td>
+    <td>${esc(String(m.added_at||'').slice(0,10))}</td>${admin?`<td class="r">${m.email===me?'':`<button class="b d" data-rm="${esc(m.email)}">Remove</button>`}</td>`:''}</tr>`).join('')}</tbody></table>`}
+
+function render(){renderBoard();({fees:renderFees,cashbook:renderCash,students:renderStudents,staff:renderStaff})[view]()}
+function route(){view=['fees','cashbook','students','staff'].includes(location.hash.slice(1))?location.hash.slice(1):'fees';
+  for(const v of['fees','cashbook','students','staff'])$('v-'+v).hidden=v!==view;
+  for(const a of $('tabs').children)a.classList.toggle('on',a.getAttribute('href')==='#'+view);render()}
+addEventListener('hashchange',()=>{if(started)route()});
+
+/* ---------- actions ---------- */
+const go=k=>{month=addM(month,k);render();refresh({m:1})};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('fstat').onclick=e=>{const b=e.target.closest('button');if(!b)return;fstat=b.dataset.f;for(const x of $('fstat').children)x.classList.toggle('on',x===b);renderFees()};
+$('q').oninput=renderFees;$('fbatch').onchange=renderFees;
+
+$('copyPend').onclick=async()=>{const r=students.filter(s=>eligible(s,month)).map(s=>({s,...statusOf(s,month)})).filter(r=>r.st!=='paid');
+  const txt=`Fees pending for ${mName(month)} (${r.length}):\n`+r.map((r,i)=>`${i+1}. ${r.s.name}${r.s.batch?' ('+r.s.batch+')':''} – ${rs(r.due)}${r.s.phone?' – '+r.s.phone:''}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Pending list copied, paste it into WhatsApp')}catch{toast('Copy was blocked by the browser')}};
+$('csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Student','Batch','Phone','Fee','Received','Mode','Date','Status','Note'],...students.filter(s=>eligible(s,month)).map(s=>{const r=statusOf(s,month);return[s.name,s.batch,s.phone,r.fee,r.amt,r.p?.mode,r.p?.date,r.st==='paid'?'Paid':r.st==='part'?'Part paid':'Pending',r.p?.note]})];
+  const url=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));
+  const a=document.createElement('a');a.href=url;a.download=`oxygen-fees-${month}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+
+function openPay(sid){const s=students.find(x=>x.id===sid);if(!s)return;payStudent=s;const r=statusOf(s,month);
+  $('dTitle').textContent=r.p?'Edit payment':'Record payment';$('dSub').textContent=`${s.name} · ${mName(month)} · fee ${rs(r.fee)}`;
+  $('pAmt').value=r.p?r.amt:r.fee;$('pDate').value=r.p?.date||today();$('pNote').value=r.p?.note||'';setMode(r.p?.mode||'Cash');$('pDel').hidden=!r.p;
+  $('ov').classList.add('on');$('pAmt').focus()}
+function setMode(m){payMode=m;for(const b of $('pMode').children)b.classList.toggle('on',b.dataset.v===m)}
+$('pMode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.v)};
+const closePay=()=>$('ov').classList.remove('on');$('pCancel').onclick=closePay;
+$('ov').onclick=e=>{if(e.target===$('ov'))closePay()};addEventListener('keydown',e=>{if(e.key==='Escape')closePay()});
+$('payForm').onsubmit=async e=>{e.preventDefault();const s=payStudent,amt=+$('pAmt').value;if(!s||!(amt>0))return;const r=statusOf(s,month);
+  if(await write(sb.from('fees_payments').upsert({id:`${s.id}_${month}`,student_id:s.id,month,amount:amt,fee:r.fee,mode:payMode,paid_on:$('pDate').value,note:$('pNote').value.trim()}),`${s.name}: ${rs(amt)} by ${payMode.toLowerCase()} saved`,{m:1}))closePay()};
+$('pDel').onclick=async()=>{const s=payStudent;if(await write(sb.from('fees_payments').delete().eq('id',`${s.id}_${month}`),`${s.name} marked not paid`,{m:1}))closePay()};
+$('feeTable').onclick=e=>{const b=e.target.closest('[data-pay]');if(b)openPay(b.dataset.pay)};
+
+function fillCats(){$('lCat').innerHTML=CATS[$('lType').value].map(c=>`<option>${c}</option>`).join('')}
+$('lType').onchange=fillCats;fillCats();$('lDate').value=today();
+$('ledForm').onsubmit=async e=>{e.preventDefault();const amt=+$('lAmt').value,d=$('lDate').value;if(!(amt>0)||!d)return;
+  if(await write(sb.from('fees_ledger').insert({id:uid('l'),type:$('lType').value,cat:$('lCat').value,amount:amt,mode:$('lMode').value,entry_date:d,month:d.slice(0,7),note:$('lNote').value.trim()}),'Entry added'+(d.slice(0,7)!==month?' to '+mName(d.slice(0,7)):''),{m:1})){$('lAmt').value='';$('lNote').value=''}};
+$('cbTable').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.armed)await write(sb.from('fees_ledger').delete().eq('id',b.dataset.del),'Entry deleted',{m:1});else{b.dataset.armed=1;b.textContent='Tap again to delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete'}},3000)}};
+
+function resetSt(){editing=null;$('stForm').reset();$('sStart').value=month;$('stTitle').textContent='Add a student';$('sSave').textContent='Add student';$('sCancel').hidden=true}
+$('sCancel').onclick=resetSt;
+$('stForm').onsubmit=async e=>{e.preventDefault();const name=$('sName').value.trim();if(!name)return;
+  const row={name,batch:$('sBatch').value.trim(),phone:$('sPhone').value.trim(),fee:+$('sFee').value||0,start_month:$('sStart').value||month};
+  const q=editing?sb.from('fees_students').update(row).eq('id',editing):sb.from('fees_students').insert({id:uid('s'),...row});
+  if(await write(q,editing?'Student updated':name+' added',{s:1}))resetSt()};
+$('stTable').onclick=async e=>{const ed=e.target.closest('[data-edit]'),lf=e.target.closest('[data-left]');
+  if(ed){const s=students.find(x=>x.id===ed.dataset.edit);editing=s.id;$('sName').value=s.name;$('sBatch').value=s.batch||'';$('sPhone').value=s.phone||'';$('sFee').value=s.fee;$('sStart').value=s.start;$('stTitle').textContent='Edit '+s.name;$('sSave').textContent='Save changes';$('sCancel').hidden=false;$('stForm').scrollIntoView({behavior:'smooth'})}
+  if(lf){const s=students.find(x=>x.id===lf.dataset.left);await write(sb.from('fees_students').update({end_month:s.end?null:ymNow}).eq('id',s.id),s.end?s.name+' re-joined':s.name+' marked as left from '+mName(ymNow),{s:1})}};
+$('bulkAdd').onclick=async()=>{const rows=$('bulk').value.split('\n').map(l=>l.split(',').map(x=>x.trim())).filter(p=>p[0])
+    .map(([name,batch='',fee='0',phone=''])=>({id:uid('s'),name,batch,phone,fee:+fee.replace(/[^\d.]/g,'')||0,start_month:month}));
+  if(rows.length&&await write(sb.from('fees_students').insert(rows),rows.length+' students added',{s:1}))$('bulk').value=''};
+
+$('mForm').onsubmit=async e=>{e.preventDefault();const email=$('mEmail').value.trim().toLowerCase();if(!email)return;
+  if(members.some(m=>m.email===email))return toast('That email is already on the staff list');
+  if(await write(sb.from('fees_members').insert({email,role:$('mRole').value}),email+' added. Send them this page\'s link.',{t:1}))$('mEmail').value=''};
+$('mTable').onchange=async e=>{const s=e.target.closest('[data-role]');if(s)await write(sb.from('fees_members').update({role:s.value}).eq('email',s.dataset.role),'Access updated',{t:1})};
+$('mTable').onclick=async e=>{const b=e.target.closest('[data-rm]');if(!b)return;
+  if(b.dataset.armed)await write(sb.from('fees_members').delete().eq('email',b.dataset.rm),b.dataset.rm+' removed',{t:1});else{b.dataset.armed=1;b.textContent='Tap again to remove';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Remove'}},3000)}};
+
+/* ---------- start ---------- */
+if(!window.supabase){gate('signin','Could not load the sign-in library. Check your internet connection and reload.')}
+else{
+  sb=window.supabase.createClient(SB_URL,SB_KEY);gate('signin');
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='PASSWORD_RECOVERY'){me=session?.user?.email||'';gate('reset');return}
+    if(ev==='SIGNED_IN'&&authMode!=='reset')setTimeout(enter,0);
+    if(ev==='SIGNED_OUT'){started=false}
+  });
+  enter();
+}
+}
+</script>
+</body>
+</html>
