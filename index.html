@@ -14,7 +14,7 @@
    everything else quiet. One family, Archivo, normal width for text and
    narrow width with tabular figures for money. */
 :root{color-scheme:light dark;
-  --pitch:#0E3B2E;--pitch2:#15503F;
+  --pitch:#0E3B2E;--pitch2:#15503F;--act:light-dark(#0E3B2E,#2A8A5B);--act2:light-dark(#15503F,#33A06B);
   --bg:light-dark(#F3F6F4,#0F1412);--panel:light-dark(#FFFFFF,#171E1B);--sunk:light-dark(#F7F9F8,#131917);
   --ink:light-dark(#16201B,#E6ECE8);--mute:light-dark(#5E6B64,#97A59D);--line:light-dark(#DDE3DF,#28322D);--line2:light-dark(#EBEFEC,#202925);
   --green2:light-dark(#1F7A4D,#4CC38A);--red:light-dark(#B3261E,#F2756B);--amber:light-dark(#A86A00,#E8B34B);--online:light-dark(#2F5BA8,#7EA6F0);
@@ -89,13 +89,13 @@ textarea{min-height:110px}
 input:hover,select:hover{border-color:light-dark(#BCC7C0,#3A4640)}
 button.b{font:600 14.5px Archivo,system-ui,sans-serif;min-height:42px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
 button.b:hover{border-color:var(--mute)}
-button.p{background:var(--pitch);color:#fff;border-color:var(--pitch)}button.p:hover{background:var(--pitch2);border-color:var(--pitch2)}
+button.p{background:var(--act);color:#fff;border-color:var(--act)}button.p:hover{background:var(--act2);border-color:var(--act2)}
 button.d{color:var(--red)}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--online);outline-offset:2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
 .seg button{border:0;background:transparent;color:var(--mute);font:600 14px Archivo,system-ui,sans-serif;min-height:40px;padding:0 14px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
-.seg button.on{background:var(--pitch);color:#fff}
+.seg button.on{background:var(--act);color:#fff}
 label{display:grid;gap:5px;font-size:13.5px;color:var(--mute);font-weight:500}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
 form.panel,details.panel{padding:18px 20px;margin-bottom:14px}
